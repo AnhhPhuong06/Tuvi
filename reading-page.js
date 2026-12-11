@@ -8,7 +8,7 @@ const pageContent = {
     formTitle: 'Thông tin ngày sinh',
     submit: 'Xem luận giải',
     emptyTitle: 'Luận giải theo ngày sinh',
-    emptyText: 'Nhập ngày sinh để biết mình thuộc con giáp nào và xem luận giải về công việc, tình cảm.',
+    emptyText: 'Chọn ngày sinh để tìm hiểu con giáp, tính cách và đường tình duyên của bạn.',
   },
   daily: {
     formTitle: 'Chọn tuổi và ngày',
@@ -32,9 +32,12 @@ function displayDate(key) {
 
 function fieldsFor(kind, today, lastLunarYear) {
   if (kind === 'life') {
-    return `<label class="read-field">Ngày sinh dương lịch
-      <input type="date" name="birth" min="0001-01-01" max="${today}" required autocomplete="bday">
-    </label>`;
+    return `<div class="birth-field">
+      <label class="read-field" for="birth-date">Ngày sinh dương lịch
+        <input id="birth-date" type="date" name="birth" min="0001-01-01" max="${today}" required autocomplete="bday" aria-describedby="birth-hint">
+      </label>
+      <p id="birth-hint">${icon('moon', 14)} Ngày sinh được tự động đổi sang âm lịch.</p>
+    </div>`;
   }
   if (kind === 'daily') {
     return `<label class="read-field">Con giáp của bạn
@@ -132,12 +135,20 @@ export function mountReading(container, kind, actions) {
   const today = dateKey(now);
   const lastLunarYear = solarToLunar(now.day, now.month, now.year).year;
   const errorId = 'read-error-' + kind;
-  container.innerHTML = `<div class="read-layout">
+  const isBirth = kind === 'life';
+  const heading = isBirth
+    ? `<header class="birth-heading"><div class="birth-heading-mark">${icon('calendar', 20)}</div>
+        <h2>${config.formTitle}</h2><span class="birth-seal">${motif('life')}</span></header>`
+    : `<h2>${config.formTitle}</h2>`;
+  container.innerHTML = `<div class="read-layout${isBirth ? ' birth-layout' : ''}">
     <form class="read-form" novalidate>
-      <h2>${config.formTitle}</h2>
-      ${fieldsFor(kind, today, lastLunarYear)}
-      <p class="read-error" id="${errorId}" role="alert"></p>
-      <button class="read-submit" type="submit">${config.submit} ${icon('arrow', 17)}</button>
+      ${heading}
+      <div class="read-form-body">
+        ${fieldsFor(kind, today, lastLunarYear)}
+        <p class="read-error" id="${errorId}" role="alert"></p>
+        <button class="read-submit" type="submit">${config.submit} ${icon('arrow', 17)}</button>
+        ${isBirth ? `<a class="birth-history" href="#lich-su">Lịch sử tra cứu ${icon('right', 14)}</a>` : ''}
+      </div>
     </form>
     <article class="read-result" aria-label="Luận giải"></article>
   </div>`;
@@ -154,7 +165,8 @@ export function mountReading(container, kind, actions) {
     const field = form.querySelector('[aria-invalid="true"]');
     if (field) {
       field.removeAttribute('aria-invalid');
-      field.removeAttribute('aria-describedby');
+      if (field.name === 'birth') field.setAttribute('aria-describedby', 'birth-hint');
+      else field.removeAttribute('aria-describedby');
     }
     error.textContent = '';
   };
@@ -168,11 +180,13 @@ export function mountReading(container, kind, actions) {
     if (invalid) {
       error.textContent = validationMessage(invalid);
       invalid.setAttribute('aria-invalid', 'true');
-      invalid.setAttribute('aria-describedby', errorId);
+      invalid.setAttribute('aria-describedby', invalid.name === 'birth' ? errorId + ' birth-hint' : errorId);
       invalid.focus();
       return;
     }
-    readResult(panel, makeRecord(kind, form.elements), actions);
+    const record = makeRecord(kind, form.elements);
+    readResult(panel, record, actions);
+    actions.onRead?.(record);
     panel.querySelector('h2').focus();
   });
 }

@@ -24,6 +24,11 @@
   padding: clamp(22px, 2.8vw, 35px);
 }
 
+.read-form-body {
+  display: grid;
+  gap: 20px;
+}
+
 .read-layout h2,
 .read-layout h3 {
   margin: 0;
@@ -283,6 +288,178 @@
   font-size: 13px;
 }
 
+.birth-layout {
+  --birth-inset: clamp(20px, 2.4vw, 34px);
+  --birth-red: #8b4033;
+  grid-template-columns: minmax(280px, .85fr) minmax(0, 1.4fr);
+}
+
+.birth-layout .read-form {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  border-color: #dbcab4;
+  box-shadow: 0 6px 22px #60452c0c;
+}
+
+.birth-heading {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: 20px var(--birth-inset) 23px;
+  background: linear-gradient(110deg, #67352d, #984837);
+  border-bottom: 3px solid #cda978;
+}
+
+.birth-heading-mark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  color: #f3d5a1;
+}
+
+.birth-heading-mark::after {
+  content: '';
+  height: 1px;
+  width: 32px;
+  background: currentColor;
+  opacity: .72;
+}
+
+.birth-heading h2 {
+  color: #fff8e9;
+  margin: 0;
+  font-size: clamp(23px, 2.1vw, 31px);
+}
+
+.birth-seal {
+  position: absolute;
+  z-index: -1;
+  right: -30px;
+  top: -35px;
+  transform: rotate(15deg);
+  opacity: .13;
+  color: #ffe4b6;
+  --icon-paper: #854030;
+}
+
+.birth-seal .motif {
+  width: 150px;
+  height: 150px;
+  stroke-width: .85;
+}
+
+.birth-layout .read-form-body {
+  padding: 24px var(--birth-inset) 13px;
+  gap: 19px;
+}
+
+.birth-field input {
+  min-height: 53px;
+  border-color: #cbb89d;
+  border-radius: 8px;
+  padding-inline: 15px;
+  background: #fffdf8;
+  color: #443931;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.birth-field input:focus {
+  border-color: var(--birth-red);
+  outline: 2px solid #a8684b;
+  outline-offset: 2px;
+}
+
+.birth-field input[aria-invalid="true"] { border-color: #a33043; }
+.birth-field input::-webkit-calendar-picker-indicator { cursor: pointer; padding: 5px; }
+
+.birth-field p {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 9px 0 0;
+  color: #776759;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.birth-field p svg { align-self: flex-start; margin-top: 2px; }
+
+.birth-layout .read-submit {
+  min-height: 48px;
+  margin: 0;
+  background: var(--birth-red);
+  border-color: #79362b;
+  box-shadow: inset 0 1px 0 #fff5dd26;
+}
+
+.birth-layout .read-submit:hover { background: #74372e; }
+
+.birth-history {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  margin-top: -7px;
+  border-top: 1px solid #eadfce;
+  padding-top: 7px;
+  color: #775140;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.birth-history:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.birth-layout .read-result:has(.read-empty) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  background: #f7efdf;
+  border-color: #dfd0b8;
+}
+
+.birth-layout .read-result:has(.read-empty)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 28%;
+  background: url('./assets/hero-art.webp') center / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  opacity: .71;
+}
+
+.birth-layout .read-empty {
+  justify-items: start;
+  text-align: left;
+  gap: 10px;
+  max-width: 53%;
+  min-height: 0;
+}
+
+.birth-layout .read-empty-symbol {
+  width: 47px;
+  height: 47px;
+  margin-bottom: 5px;
+  background: #f2e6d2;
+  border-color: #ceb89b;
+}
+
+.birth-layout .read-empty-symbol svg { width: 31px; height: 31px; }
+.birth-layout .read-empty h2 { line-height: 1.26; }
+.birth-layout .read-empty p { color: #635344; font-size: 14px; }
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .birth-layout .read-empty { max-width: 70%; }
+  .birth-layout .read-result:has(.read-empty)::before { left: 40%; opacity: .52; }
+}
+
 @media (max-width: 760px) {
   .read-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -296,4 +473,12 @@
   .read-field select {
     font-size: 16px;
   }
+
+  .birth-layout .read-empty { min-height: 178px; max-width: 64%; }
+  .birth-layout .read-result:has(.read-empty)::before { left: 40%; opacity: .52; }
+}
+
+@media (max-width: 420px) {
+  .birth-layout .read-empty { max-width: 75%; }
+  .birth-layout .read-result:has(.read-empty)::before { left: 52%; }
 }

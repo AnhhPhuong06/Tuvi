@@ -7,12 +7,16 @@ import { icon, motif } from './icons.js';
 import { vietnamToday, solarToLunar, canChiYear, canChiDay, canChiMonth, dateKey } from './calendar.js';
 import { mountCalendar } from './calendar-page.js';
 import { mountReading } from './reading-page.js';
+import { mountTarot } from './tarot-page.js';
+import { TAROT_DECK } from './tarot-deck.js';
+import { HISTORY_PREFIX, clearHistory, listHistory, recordHistory, removeHistory } from './reading-history.js';
 
 const categories = [
   { kind: 'life', slug: 'tu-vi-tron-doi', title: 'Tử vi trọn đời', text: 'Tìm hiểu tính cách, công việc và tình duyên qua năm sinh của bạn.', note: 'Theo ngày sinh dương lịch', icon: 'compass' },
   { kind: 'daily', slug: 'tu-vi-hang-ngay', title: 'Tử vi hằng ngày', text: 'Khám phá vận trình trong ngày dành riêng cho 12 con giáp.', note: 'Chọn tuổi và ngày xem', icon: 'sun' },
   { kind: 'match', slug: 'xem-tuoi-hop', title: 'Xem tuổi hợp', text: 'Khám phá sự hòa hợp của hai người theo tuổi và địa chi.', note: 'Theo năm sinh âm lịch', icon: 'heart' },
-  { kind: 'calendar', slug: 'lich-am-duong', title: 'Lịch âm dương', text: 'Đối chiếu ngày âm, ngày dương và tra cứu Can Chi mỗi ngày.', note: 'Lịch Việt Nam · UTC+7', icon: 'calendar' }
+  { kind: 'calendar', slug: 'lich-am-duong', title: 'Lịch âm dương', text: 'Đối chiếu ngày âm, ngày dương và tra cứu Can Chi mỗi ngày.', note: 'Lịch Việt Nam · UTC+7', icon: 'calendar' },
+  { kind: 'tarot', slug: 'xem-tarot', title: 'Xem Tarot', text: 'Rút một lá hoặc trải ba lá để nhìn lại câu chuyện của bạn qua biểu tượng Tarot.', note: 'Bộ 22 lá Ẩn chính', icon: 'tarot' }
 ];
 const main = document.querySelector('main');
 const menuToggle = document.querySelector('.menu-toggle');
@@ -121,24 +125,46 @@ function pageFrame(title, description, inner, category) {
     <div class="page-intro ${category ? 'theme-' + category.kind : ''}">${category ? '<span class="intro-motif">' + motif(category.kind) + '</span>' : ''}
     <div><h1>${esc(title)}</h1><p>${esc(description)}</p></div></div>${inner}</div>`;
 }
-function savedPage() {
-  const inner = saved.length ? '<div class="saved-list">' + saved.map(item => {
+const viewedTime = new Intl.DateTimeFormat('vi-VN', {dateStyle: 'short', timeStyle: 'short'});
+function libraryPage(inHistory) {
+  const entries = inHistory ? listHistory() : saved;
+  const path = inHistory ? 'lich-su' : 'bai-luu';
+  const heading = inHistory ? 'Lịch sử tra cứu' : 'Bài xem đã lưu';
+  const description = inHistory ? 'Những luận giải bạn đã xem trên trình duyệt này, theo lần tra cứu gần nhất.' : 'Đọc lại những bài xem bạn đã lưu trên trình duyệt này.';
+  const removeText = inHistory ? 'Xóa khỏi lịch sử' : 'Bỏ lưu';
+  const tools = inHistory && entries.length ? `<div class="history-toolbar"><span>${entries.length} bài đã xem</span><button type="button" class="clear-history">${icon('trash',15)} Xóa toàn bộ</button></div>` : '';
+  const list = entries.length ? '<div class="saved-list">' + entries.map(item => {
     const cat = categories.find(c => c.kind === item.kind);
-    return `<article class="saved-item theme-${cat.kind}"><span class="saved-motif">${motif(cat.kind)}</span><a href="#bai-luu/${encodeURIComponent(item.id)}"><small>${cat.title}</small><h2>${esc(item.title)}</h2><p>${esc(item.subtitle)}</p></a><button type="button" class="icon-button remove-saved" data-id="${esc(item.id)}" aria-label="Bỏ lưu ${esc(item.title)}">${icon('trash')}</button></article>`;
-  }).join('') + '</div>' : `<section class="empty-state"><span class="empty-icon">${icon('bookmark',28)}</span><h2>Bạn chưa lưu bài xem nào</h2><p>Nhấn “Lưu luận giải” ở phần kết quả để có thể đọc lại tại đây.</p><a class="primary-btn" href="#danh-muc">Khám phá danh mục ${icon('arrow',16)}</a></section>`;
-  main.innerHTML = pageFrame('Bài xem đã lưu', 'Đọc lại những bài tử vi bạn đã lưu trên trình duyệt này.', inner);
+    const time = inHistory ? `<time class="history-time" datetime="${new Date(item.viewedAt).toISOString()}">${icon('history',13)} ${viewedTime.format(item.viewedAt)}</time>` : '';
+    return `<article class="saved-item theme-${cat.kind}"><span class="saved-motif">${motif(cat.kind)}</span><a href="#${path}/${encodeURIComponent(item.id)}"><small>${cat.title}</small><h2>${esc(item.title)}</h2><p>${esc(item.subtitle)}</p>${time}</a><button type="button" class="icon-button remove-saved" data-id="${esc(item.id)}" aria-label="${removeText} ${esc(item.title)}">${icon('trash')}</button></article>`;
+  }).join('') + '</div>' : `<section class="empty-state"><span class="empty-icon">${icon(inHistory ? 'history' : 'bookmark',28)}</span><h2>${inHistory ? 'Bạn chưa có lịch sử tra cứu' : 'Bạn chưa lưu bài xem nào'}</h2><p>${inHistory ? 'Sau khi bạn xem tử vi, tuổi hợp hoặc Tarot, kết quả sẽ xuất hiện tại đây.' : 'Nhấn nút lưu ở phần kết quả để có thể đọc lại tại đây.'}</p><a class="primary-btn" href="#danh-muc">Khám phá danh mục ${icon('arrow',16)}</a></section>`;
+  main.innerHTML = pageFrame(heading, description, tools + list);
   main.querySelectorAll('.remove-saved').forEach(button => button.addEventListener('click', () => {
-    saved = saved.filter(item => item.id !== button.dataset.id);
-    persist();
-    savedPage();
-    message('Đã bỏ lưu bài xem.');
+    if (inHistory) {
+      removeHistory(button.dataset.id);
+    } else {
+      saved = saved.filter(item => item.id !== button.dataset.id);
+      persist();
+    }
+    libraryPage(inHistory);
+    message(inHistory ? 'Đã xóa bài xem khỏi lịch sử.' : 'Đã bỏ lưu bài xem.');
   }));
+  main.querySelector('.clear-history')?.addEventListener('click', () => {
+    if (window.confirm('Xóa toàn bộ lịch sử tra cứu trên trình duyệt này?')) {
+      clearHistory();
+      libraryPage(true);
+      message('Đã xóa lịch sử tra cứu.');
+    }
+  });
 }
-function savedArticle(item) {
+function savedArticle(item, inHistory) {
   const reading = item.reading;
   const cat = categories.find(c => c.kind === item.kind);
-  const article = `<article class="saved-article"><p class="article-summary">${esc(reading.summary)}</p>${reading.sections.map(s => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join('')}
-    ${reading.color ? '<p class="article-facts">Sắc màu trong ngày · ' + esc(reading.color) + ' &nbsp; | &nbsp; Con số trong ngày · ' + esc(reading.number) + '</p>' : ''}<a class="secondary-btn" href="#da-luu">${icon('left',16)} Về danh sách đã lưu</a></article>`;
+  const cards = item.kind === 'tarot' && Array.isArray(reading.cardIds)
+    ? reading.cardIds.map(id => TAROT_DECK.find(card => card.id === id)).filter(Boolean) : [];
+  const artwork = cards.length ? `<div class="archived-cards">${cards.map(card => `<img src="${card.image}" alt="${esc(card.name)}">`).join('')}</div>` : '';
+  const article = `<article class="saved-article">${artwork}<p class="article-summary">${esc(reading.summary)}</p>${reading.sections.map(s => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join('')}
+    ${reading.color ? '<p class="article-facts">Sắc màu trong ngày · ' + esc(reading.color) + ' &nbsp; | &nbsp; Con số trong ngày · ' + esc(reading.number) + '</p>' : ''}<a class="secondary-btn" href="${inHistory ? '#lich-su' : '#da-luu'}">${icon('left',16)} ${inHistory ? 'Về lịch sử tra cứu' : 'Về danh sách đã lưu'}</a></article>`;
   main.innerHTML = pageFrame(item.title, item.subtitle, article, cat);
 }
 function render() {
@@ -157,15 +183,21 @@ function render() {
       mountCalendar(container);
       activeNav = '[data-nav="calendar"]';
     } else {
-      mountReading(container, cat.kind, {onSave: saveReading, isSaved: id => saved.some(item => item.id === id)});
+      const actions = {onRead: recordHistory, onSave: saveReading, isSaved: id => saved.some(item => item.id === id)};
+      if (cat.kind === 'tarot') mountTarot(container, actions);
+      else mountReading(container, cat.kind, actions);
       activeNav = '.menu-toggle';
     }
-  } else if (route === 'da-luu' || route.startsWith('bai-luu/')) {
+  } else if (route === 'da-luu' || route.startsWith('bai-luu/') || route === 'lich-su' || route.startsWith('lich-su/')) {
+    const inHistory = route === 'lich-su' || route.startsWith('lich-su/');
+    const entries = inHistory ? listHistory() : saved;
     let item;
-    try { item = saved.find(r => r.id === decodeURIComponent(route.slice(8))); } catch { /* Unknown saved link. */ }
-    if (item) savedArticle(item); else savedPage();
-    title = item?.title || 'Đã lưu';
-    activeNav = '.saved-nav';
+    if (route.includes('/')) {
+      try { item = entries.find(r => r.id === decodeURIComponent(route.slice(route.indexOf('/') + 1))); } catch { /* Unknown reading link. */ }
+    }
+    if (item) savedArticle(item, inHistory); else libraryPage(inHistory);
+    title = item?.title || (inHistory ? 'Lịch sử tra cứu' : 'Đã lưu');
+    activeNav = inHistory ? '.history-nav' : '.saved-nav';
   } else {
     main.innerHTML = home();
     activeNav = '[data-nav="home"]';
@@ -181,6 +213,9 @@ function render() {
 }
 window.addEventListener('hashchange', render);
 window.addEventListener('storage', event => {
+  if (event.key === null || event.key.startsWith(HISTORY_PREFIX)) {
+    if (location.hash === '#lich-su' || location.hash.startsWith('#lich-su/')) render();
+  }
   if (event.key !== storeKey && event.key !== null) return;
   saved = readSaved();
   showCount();
