@@ -2,6 +2,7 @@ import './reading-page.css';
 import { canChiYear, dateKey, solarToLunar, vietnamToday } from './calendar.js';
 import { icon, motif } from './icons.js';
 import { getBirthReading, getCompatibility, getDailyReading, SIGNS } from './readings.js';
+import { explainReading } from './reading-explanations.js';
 
 const pageContent = {
   life: {
@@ -80,6 +81,26 @@ function makeRecord(kind, fields) {
   return { id: `match-${first}-${second}`, kind, title: reading.title, subtitle, reading };
 }
 
+export function insertReadingExplanation(summary, record, headingTag = 'h3') {
+  const explanations = explainReading(record);
+  if (!explanations.length) return;
+
+  const section = document.createElement('section');
+  section.className = 'reading-explanation';
+  const heading = document.createElement(headingTag);
+  heading.innerHTML = icon('compass', 20) + 'Hiểu kết quả của bạn';
+  const list = document.createElement('dl');
+  for (const { title, text } of explanations) {
+    const term = document.createElement('dt');
+    term.textContent = title;
+    const detail = document.createElement('dd');
+    detail.textContent = text;
+    list.append(term, detail);
+  }
+  section.append(heading, list);
+  summary.after(section);
+}
+
 function readResult(panel, record, { onSave, isSaved }) {
   const { kind, reading, subtitle } = record;
   const saved = isSaved(record.id);
@@ -100,6 +121,7 @@ function readResult(panel, record, { onSave, isSaved }) {
       </button>
       <span class="read-save-note" role="status"></span>
     </div>`;
+  insertReadingExplanation(panel.querySelector('.read-summary'), record);
   const save = panel.querySelector('.read-save');
   save.addEventListener('click', async () => {
     save.disabled = true;

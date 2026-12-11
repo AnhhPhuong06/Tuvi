@@ -6,8 +6,8 @@ import heroArt from './assets/hero-art.webp';
 import { icon, motif } from './icons.js';
 import { vietnamToday, solarToLunar, canChiYear, canChiDay, canChiMonth, dateKey } from './calendar.js';
 import { mountCalendar } from './calendar-page.js';
-import { mountReading } from './reading-page.js';
-import { mountTarot, tarotNotes } from './tarot-page.js';
+import { insertReadingExplanation, mountReading } from './reading-page.js';
+import { mountTarot, tarotNotes, tarotSpreadGuide } from './tarot-page.js';
 import { TAROT_DECK } from './tarot-deck.js';
 import { HISTORY_PREFIX, clearHistory, listHistory, recordHistory, removeHistory } from './reading-history.js';
 import { categories, homePage, publicPages } from './site-pages.js';
@@ -165,10 +165,11 @@ function savedArticle(item, inHistory) {
   const cards = item.kind === 'tarot' && Array.isArray(reading.cardIds)
     ? reading.cardIds.map(id => TAROT_DECK.find(card => card.id === id)).filter(Boolean) : [];
   const artwork = cards.length ? `<div class="archived-cards">${cards.map(card => `<figure><img src="${card.image}" alt="Hình minh họa lá ${esc(card.name)}"><figcaption>${esc(card.name)}</figcaption></figure>`).join('')}</div>` : '';
-  const notes = tarotNotes(cards) || reading.sections.map(s => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join('');
+  const notes = (tarotSpreadGuide(cards) + tarotNotes(cards)) || reading.sections.map(s => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join('');
   const article = `<article class="saved-article${cards.length ? ' tarot-page' : ''}">${artwork}<p class="article-summary">${esc(reading.summary)}</p>${notes}
     ${reading.color ? '<p class="article-facts">Sắc màu trong ngày · ' + esc(reading.color) + ' &nbsp; | &nbsp; Con số trong ngày · ' + esc(reading.number) + '</p>' : ''}<a class="secondary-btn" href="${inHistory ? '#lich-su' : '#da-luu'}">${icon('left',16)} ${inHistory ? 'Về lịch sử tra cứu' : 'Về danh sách đã lưu'}</a></article>`;
   main.innerHTML = pageFrame(item.title, item.subtitle, article, cat);
+  insertReadingExplanation(main.querySelector('.article-summary'), item, 'h2');
 }
 function lookupGuide(kind) {
   if (kind === 'life') {

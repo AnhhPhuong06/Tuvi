@@ -228,6 +228,30 @@
   gap: 18px;
 }
 
+.reading-explanation {
+  margin: 22px 0 26px;
+  padding: clamp(17px, 2.3vw, 27px);
+  background: #f8f1e6;
+  border: 1px solid #e6d6bf;
+  border-radius: 10px;
+}
+
+.reading-explanation > :is(h2, h3) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font: 550 clamp(20px, 1.9vw, 25px)/1.4 var(--serif);
+  letter-spacing: -.035em;
+  color: #604135;
+}
+
+.reading-explanation > :is(h2, h3) svg { color: #956546; }
+.reading-explanation dl { margin: 14px 0 0; }
+.reading-explanation dt { color: #674639; font-weight: 650; font-size: 14px; line-height: 1.5; }
+.reading-explanation dd { margin: 4px 0 0; color: #524b41; font-size: 15px; line-height: 1.7; }
+.reading-explanation dd + dt { margin-top: 16px; }
+
 .read-sections h3 {
   font-size: 19px;
   color: var(--read-wine);

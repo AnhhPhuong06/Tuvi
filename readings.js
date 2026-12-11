@@ -89,23 +89,23 @@ const dailySummaries = [
 ];
 
 const dailyWork = [
-  'Chọn một đầu việc có thể hoàn tất trong buổi sáng. Cảm giác khép lại nó sẽ giúp bạn tập trung cho phần việc dài hơn.',
-  'Nếu một yêu cầu còn mơ hồ, hãy hỏi lại bằng ví dụ cụ thể. Vài phút trao đổi đầu buổi sẽ giúp bạn đi đúng hướng.',
-  'Dành mười phút rà lại lịch hẹn và các mốc cần nhớ. Sau đó chọn ra một việc cần ưu tiên nhất trong ngày.',
-  'Ý tưởng mới đáng để ghi lại ngay. Hãy viết ba dòng về cách bắt đầu trước khi chuyển sang việc khác.',
-  'Thử chia sẻ bản nháp với người bạn tin tưởng. Một nhận xét sớm có thể tiết kiệm cho bạn cả buổi chỉnh sửa.',
-  'Khép lại một việc còn dang dở trước khi nhận thêm lịch hẹn. Buổi chiều của bạn sẽ có nhiều khoảng thở hơn.',
-  'Khi cần góp ý, hãy chọn một điểm cụ thể và nói cả điều bạn đánh giá cao. Cuộc trao đổi sẽ dễ đi đến thống nhất.',
+  { text: 'Chọn một đầu việc có thể hoàn tất trong buổi sáng. Cảm giác khép lại nó sẽ giúp bạn tập trung cho phần việc dài hơn.', example: 'Nếu còn cả buổi thuyết trình phải chuẩn bị, bạn có thể chốt ba ý chính và gửi cho nhóm ngay trong buổi sáng. Đó là một phần việc đã có kết quả rõ ràng.' },
+  { text: 'Nếu một yêu cầu còn mơ hồ, hãy hỏi lại bằng ví dụ cụ thể. Vài phút trao đổi đầu buổi sẽ giúp bạn đi đúng hướng.', example: 'Khi được nhờ “làm báo cáo cho dễ nhìn”, thử đưa ra hai lựa chọn và hỏi “Bạn muốn một biểu đồ so sánh hay bảng có đủ số liệu từng tháng?”' },
+  { text: 'Dành mười phút rà lại lịch hẹn và các mốc cần nhớ. Sau đó chọn ra một việc cần ưu tiên nhất trong ngày.', example: 'Nếu nhóm cần số liệu của bạn trước giờ ăn trưa còn bài tập đến tối mới nộp, hãy gửi số liệu trước để người tiếp theo có thể bắt tay vào việc.' },
+  { text: 'Ý tưởng mới đáng để ghi lại ngay. Hãy viết ba dòng về cách bắt đầu trước khi chuyển sang việc khác.', example: 'Nếu chợt nghĩ ra đề tài cho câu lạc bộ, ghi tên đề tài, người bạn muốn mời và điều đầu tiên cần hỏi. Lúc rảnh bạn đã có một điểm để bắt đầu.' },
+  { text: 'Thử chia sẻ bản nháp với người bạn tin tưởng. Một nhận xét sớm có thể tiết kiệm cho bạn cả buổi chỉnh sửa.', example: 'Khi mới vẽ xong bố cục tờ rơi, đưa cho một người xem và hỏi “Nhìn vào đây, bạn tìm thấy giờ bắt đầu ở đâu?”. Câu trả lời giúp bạn biết chỗ nào cần làm rõ.' },
+  { text: 'Khép lại một việc còn dang dở trước khi nhận thêm lịch hẹn. Buổi chiều của bạn sẽ có nhiều khoảng thở hơn.', example: 'Nếu biên bản họp chỉ còn thiếu ngày bàn giao, hãy xác nhận ngày đó và gửi bản hoàn chỉnh rồi mới nhận lịch trao đổi tiếp theo.' },
+  { text: 'Khi cần góp ý, hãy chọn một điểm cụ thể và nói cả điều bạn đánh giá cao. Cuộc trao đổi sẽ dễ đi đến thống nhất.', example: 'Khi đọc bài của bạn cùng nhóm, thử nói “Ví dụ mở đầu rất dễ hiểu. Đoạn sau có ba con số, mình thêm tên đơn vị vào mỗi số nhé?”. Người nghe sẽ biết sửa từ đâu.' },
 ];
 
 const dailyLove = [
-  'Nhắn cho một người bạn nhớ, kể họ nghe điều nhỏ khiến bạn mỉm cười hôm nay.',
-  'Khi ai đó kể chuyện, hãy nghe hết câu rồi hỏi họ muốn được góp ý hay chỉ muốn có người ngồi bên.',
-  'Một lời cảm ơn cụ thể sẽ ấm áp hơn nhiều. Hãy nhắc lại đúng việc người ấy đã làm cho bạn.',
-  'Rủ người thân cùng chuẩn bị một bữa ăn. Chọn món đơn giản để còn thời gian kể nhau nghe chuyện trong ngày.',
-  'Nếu có điều chưa hiểu nhau, hãy hẹn một lúc cả hai thảnh thơi. Bắt đầu bằng cảm nhận của chính mình.',
-  'Thử hỏi một câu khác thường ngày, chẳng hạn điều gì đã khiến họ bất ngờ tuần này.',
-  'Một tấm ảnh cũ hay bài hát quen có thể gợi lại câu chuyện đẹp. Chia sẻ nó với người đã cùng bạn tạo nên kỷ niệm.',
+  { text: 'Nhắn cho một người bạn nhớ, kể họ nghe điều nhỏ khiến bạn mỉm cười hôm nay.', example: 'Đi ngang tiệm bánh hai người từng ghé, bạn có thể nhắn “Họ vừa bày lại món bánh dừa cậu thích. Nhìn thấy là tớ nhớ cậu”.' },
+  { text: 'Khi ai đó kể chuyện, hãy nghe hết câu rồi hỏi họ muốn được góp ý hay chỉ muốn có người ngồi bên.', example: 'Nếu người thân vừa có một buổi phỏng vấn mệt, thử hỏi “Cậu muốn kể cho nhẹ lòng hay mình cùng nghĩ cách cho buổi sau?”. Để họ chọn nhịp trò chuyện.' },
+  { text: 'Một lời cảm ơn cụ thể sẽ ấm áp hơn nhiều. Hãy nhắc lại đúng việc người ấy đã làm cho bạn.', example: 'Bạn có thể nói “Cảm ơn vì hôm qua đã chờ mình ở bến xe. Thấy bạn đứng đó mình yên tâm hẳn”. Người nghe biết chính xác việc nhỏ nào đã giúp được bạn.' },
+  { text: 'Rủ người thân cùng chuẩn bị một bữa ăn. Chọn món đơn giản để còn thời gian kể nhau nghe chuyện trong ngày.', example: 'Hẹn nhau cuốn vài chiếc gỏi cuốn ở nhà. Trong lúc nhặt rau và chia phần, mỗi người có thể kể một điều vui nhất trong ngày.' },
+  { text: 'Nếu có điều chưa hiểu nhau, hãy hẹn một lúc cả hai thảnh thơi. Bắt đầu bằng cảm nhận của chính mình.', example: 'Nếu buổi hẹn vừa bị đổi vào phút cuối, bạn có thể nói “Lúc chờ, mình hơi lo. Lần tới nếu trễ, cậu nhắn mình một câu nhé?”.' },
+  { text: 'Thử hỏi một câu khác thường ngày, chẳng hạn điều gì đã khiến họ bất ngờ tuần này.', example: 'Trong bữa cơm, hỏi “Hôm nay có ai làm con bật cười không?” rồi chờ nghe cả câu chuyện. Một câu cụ thể thường dễ trả lời hơn lời hỏi thăm chung.' },
+  { text: 'Một tấm ảnh cũ hay bài hát quen có thể gợi lại câu chuyện đẹp. Chia sẻ nó với người đã cùng bạn tạo nên kỷ niệm.', example: 'Gửi lại tấm ảnh chuyến đi biển và hỏi “Cậu còn nhớ mình trú mưa ở quán nào hôm ấy không?”. Mỗi người có thể góp một mẩu khác của cùng kỷ niệm.' },
 ];
 
 const dailyReflections = [
@@ -161,12 +161,21 @@ export function getDailyReading(zodiacIndex, dateKey) {
     title: `Tử vi tuổi ${SIGNS[zodiacIndex]}`,
     summary: choose('overview', dailySummaries),
     sections: [
-      { title: 'Công việc', text: choose('work', dailyWork) },
-      { title: 'Tình cảm', text: choose('love', dailyLove) },
+      { title: 'Công việc', text: choose('work', dailyWork).text },
+      { title: 'Tình cảm', text: choose('love', dailyLove).text },
       { title: 'Dành cho bạn', text: choose('reflection', dailyReflections) },
     ],
     color: choose('color', colors),
     number: 1 + dailySeed(key + 'number') % 99,
+  };
+}
+
+export function getDailyExamples(sections) {
+  const workText = sections.find(section => section.title === 'Công việc')?.text;
+  const loveText = sections.find(section => section.title === 'Tình cảm')?.text;
+  return {
+    work: dailyWork.find(item => item.text === workText)?.example,
+    love: dailyLove.find(item => item.text === loveText)?.example,
   };
 }
 
@@ -198,16 +207,19 @@ const pairReadings = {
   },
 };
 
-export function getCompatibility(firstZodiacIndex, secondZodiacIndex) {
+export function compatibilityGroup(firstZodiacIndex, secondZodiacIndex) {
   checkSign(firstZodiacIndex);
   checkSign(secondZodiacIndex);
   const distance = Math.abs(firstZodiacIndex - secondZodiacIndex);
-  let reading = pairReadings.neutral;
-  if (distance === 0) reading = pairReadings.same;
-  else if ((firstZodiacIndex + secondZodiacIndex) % 12 === 1) reading = pairReadings.harmony;
-  else if (distance % 4 === 0) reading = pairReadings.trio;
-  else if (distance === 6) reading = pairReadings.opposite;
+  if (distance === 0) return 'same';
+  if ((firstZodiacIndex + secondZodiacIndex) % 12 === 1) return 'harmony';
+  if (distance % 4 === 0) return 'trio';
+  if (distance === 6) return 'opposite';
+  return 'neutral';
+}
 
+export function getCompatibility(firstZodiacIndex, secondZodiacIndex) {
+  const reading = pairReadings[compatibilityGroup(firstZodiacIndex, secondZodiacIndex)];
   return {
     title: `Tuổi ${SIGNS[firstZodiacIndex]} và tuổi ${SIGNS[secondZodiacIndex]}`,
     summary: reading.summary,

@@ -123,7 +123,11 @@
 .tarot-reading { margin-top: 20px; padding: clamp(18px, 2.5vw, 35px); border: 1px solid #e1d4c3; background: #fffcf6; border-radius: 14px; }
 .tarot-reading-head { flex-wrap: wrap; margin-bottom: 17px; }
 .tarot-reading-head h2 { font-size: clamp(24px, 2.2vw, 31px); }
-.tarot-reading-intro { max-width: 76ch; margin: -5px 0 19px; line-height: 1.65; font-size: 14px; color: #665955; }
+.tarot-spread-guide { margin: 0 0 22px; border: 1px solid #e3d5ca; border-left: 3px solid #ae8a79; border-radius: 8px; padding: clamp(14px, 2vw, 23px); background: #f8f3eb; }
+.tarot-spread-guide h3 { margin: 0; color: #4a3441; font: 550 clamp(20px, 2vw, 25px)/1.35 var(--serif); }
+.tarot-spread-guide p { max-width: 78ch; margin: 9px 0 0; color: #574b44; line-height: 1.7; font-size: 15px; }
+.tarot-spread-guide .tarot-next-step { margin-top: 13px; }
+.tarot-next-step strong { display: block; margin-bottom: 2px; font-size: 13px; color: #784e43; }
 .tarot-save { min-height: 38px; font-size: 13px; color: #765046; background: #fbf4e8; border: 1px solid #d6c3ae; border-radius: 6px; padding: 7px 12px; }
 .tarot-save:enabled:hover { background: #f4e6cf; }
 .tarot-save:disabled { cursor: default; }

@@ -175,6 +175,26 @@
 .hc-day-details dt { color: var(--hc-muted); }
 .hc-day-details dd { font-weight: 550; margin: 0; }
 
+.hc-explanation {
+  grid-column: 1 / -1;
+  padding: clamp(18px, 2.5vw, 30px);
+  background: #fffaf0;
+  border: 1px solid var(--hc-line);
+  border-radius: 14px;
+}
+.hc-explanation h2 {
+  margin: 0;
+  font: 550 clamp(21px, 2.2vw, 29px)/1.35 var(--serif);
+}
+.hc-explanation h3 {
+  margin: 18px 0 0;
+  color: var(--hc-red);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.hc-explanation p { margin: 6px 0 0; max-width: 82ch; color: #60584c; font-size: 14px; line-height: 1.75; }
+.hc-explanation strong { color: var(--hc-ink); font-weight: 600; }
+
 @media (max-width: 760px) {
   .hc-calendar { grid-template-columns: 1fr; gap: 16px; }
   .hc-day-panel { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); }
