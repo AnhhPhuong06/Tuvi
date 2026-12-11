@@ -56,7 +56,7 @@ export const categories = [
     note: 'Có hướng dẫn cho người mới',
     icon: 'tarot',
     seoTitle: 'Xem Tarot online · Rút một lá hoặc trải ba lá | Huyền Các',
-    description: 'Rút một lá hoặc trải ba lá từ bộ 22 lá Ẩn chính. Khám phá ý nghĩa từng lá Tarot qua hình minh họa, ví dụ đời thường và câu hỏi gợi mở cho người mới.',
+    description: 'Rút bài hoặc tra ý nghĩa 22 lá Tarot Ẩn chính theo tên. Tìm hiểu hình vẽ, cách đọc từng lá trong công việc, tình cảm và vị trí của lá trong trải ba lá.',
   },
 ];
 

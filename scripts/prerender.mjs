@@ -35,6 +35,7 @@ function prepareStaticContent(document, page) {
   // A deploy-time value for “today” would go stale on a static host.
   document.querySelector('.almanac')?.remove();
   if (page.kind === 'calendar') document.querySelector('.hc-calendar')?.remove();
+  if (page.kind === 'tarot') document.querySelector('.tarot-filter').hidden = true;
   if (page.kind === 'daily') {
     document.querySelector('.read-result')?.remove();
     document.querySelector('input[name="day"]')?.removeAttribute('value');

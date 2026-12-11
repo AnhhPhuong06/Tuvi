@@ -1,3 +1,5 @@
+import { CARD_MEANINGS } from './tarot-card-meanings.js';
+
 // Rider–Waite–Smith tarot, Pamela Colman Smith, 1910 (public domain).
 // The numbered WebP files are resized from the matching "RWS Tarot 1910" scans:
 // https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck
@@ -145,5 +147,6 @@ const cards = [
 export const TAROT_DECK = cards.map((card, id) => ({
   id,
   ...card,
+  ...CARD_MEANINGS[card.english],
   image: images['./assets/tarot/' + String(id).padStart(2, '0') + '.webp'],
 }));

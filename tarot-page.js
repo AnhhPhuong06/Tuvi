@@ -3,14 +3,8 @@ import { icon } from './icons.js';
 import { TAROT_DECK } from './tarot-deck.js';
 
 const positions = {
-  1: [
-    { name: 'Thông điệp dành cho bạn', guide: 'Liên hệ hình ảnh trên lá bài với câu hỏi ban đầu. Chi tiết nào khiến bạn nghĩ đến chuyện của mình?' },
-  ],
-  3: [
-    { name: 'Chuyện đã qua', guide: 'Đọc lá này như một lời gợi nhớ. Trải nghiệm hay thói quen nào từ trước vẫn đang ảnh hưởng đến cách bạn nhìn chuyện này?' },
-    { name: 'Hiện tại', guide: 'Đối chiếu lá bài với điều đang diễn ra. Hôm nay bạn có cảm xúc, điều kiện hay sự hỗ trợ nào giống với hình ảnh trên lá?' },
-    { name: 'Hướng đi', guide: 'Dùng lá này để nghĩ về một lựa chọn sắp tới. Bạn có thể thử bước nhỏ nào rồi quan sát xem điều gì thay đổi?' },
-  ],
+  1: ['Thông điệp dành cho bạn'],
+  3: ['Chuyện đã qua', 'Hiện tại', 'Hướng đi'],
 };
 
 // Each cue has a different role depending on where the card falls in the spread.
@@ -150,19 +144,76 @@ export function tarotSpreadGuide(cards) {
 function interpretation(card) {
   return [
     { label: 'Ý nghĩa lá bài', text: card.meaning },
+    { label: 'Đọc hình ảnh trên lá', text: card.symbols },
+    { label: 'Trong công việc và học tập', text: card.work },
+    { label: 'Trong tình cảm', text: card.love },
     { label: 'Ví dụ đời thường', text: card.example },
     { label: 'Câu hỏi dành cho bạn', text: card.reflection },
   ];
+}
+
+function cardNotes(card) {
+  return `<dl class="tarot-text">${interpretation(card).map(part => `<div><dt>${part.label}</dt><dd>${part.text}</dd></div>`).join('')}</dl>`;
+}
+
+function guideForPosition(card, index, count) {
+  const cue = spreadCues[card.english];
+  if (count === 1) return card.theme + '. ' + cue.question;
+  if (index === 0) return 'Nhớ lại một lần ' + cue.memory + '. Trải nghiệm ấy còn ảnh hưởng đến cách bạn nhìn câu hỏi hôm nay ra sao?';
+  return index === 1 ? cue.question : cue.step;
 }
 
 export function tarotNotes(cards) {
   const spread = positions[cards.length];
   if (!spread) return '';
   return `<div class="tarot-notes">${cards.map((card, i) => `<article class="tarot-interpretation">
-    <div class="tarot-note-heading"><span class="tarot-position">${spread[i].name}</span>
-      <h3>${card.name}</h3><i lang="en">${card.english}</i><p class="tarot-position-guide">${spread[i].guide}</p></div>
-    <dl class="tarot-text">${interpretation(card).map(part => `<div><dt>${part.label}</dt><dd>${part.text}</dd></div>`).join('')}</dl>
+    <div class="tarot-note-heading"><span class="tarot-position">${spread[i]}</span>
+      <h3>${card.name}</h3><i lang="en">${card.english}</i><p class="tarot-position-guide">${guideForPosition(card, i, cards.length)}</p></div>
+    ${cardNotes(card)}
   </article>`).join('')}</div>`;
+}
+
+function libraryMarkup() {
+  const entries = TAROT_DECK.map(card => `<details class="tarot-entry" name="tarot-entry" data-card-id="${card.id}">
+    <summary><span class="tarot-entry-number">${card.id}</span><span class="tarot-entry-name"><strong>${card.name}</strong><i lang="en">${card.english}</i></span>
+      <span class="tarot-entry-theme">${card.theme}</span>${icon('down', 15)}</summary>
+    <div class="tarot-entry-body">
+      <figure><img src="${card.image}" loading="lazy" decoding="async" alt="Minh họa lá ${card.name} trong bộ Rider–Waite–Smith"></figure>
+      <div>${cardNotes(card)}
+        <h3 class="tarot-positions-title">Khi lá ${card.name} xuất hiện trong trải ba lá</h3>
+        <dl class="tarot-positions">${positions[3].map((position, index) => `<div><dt>${position}</dt><dd>${guideForPosition(card, index, 3)}</dd></div>`).join('')}</dl>
+      </div>
+    </div>
+  </details>`).join('');
+  return `<details class="tarot-guide-more tarot-library">
+    <summary>Tra cứu ý nghĩa 22 lá Tarot ${icon('down', 15)}</summary>
+    <div class="tarot-filter" hidden><label for="tarot-card-search">Tìm theo tên tiếng Việt hoặc tiếng Anh</label>
+      <input type="search" id="tarot-card-search" placeholder="Ví dụ: Mặt Trăng, The Moon" autocomplete="off">
+      <span class="tarot-search-status" role="status"></span></div>
+    <div class="tarot-entries">${entries}</div>
+  </details>`;
+}
+
+function searchableName(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim();
+}
+
+function activateLibrary(container) {
+  const library = container.querySelector('.tarot-library');
+  const field = library.querySelector('input');
+  const status = library.querySelector('[role="status"]');
+  const entries = [...library.querySelectorAll('.tarot-entry')];
+  const names = TAROT_DECK.map(card => searchableName(card.name + ' ' + card.english));
+  library.querySelector('.tarot-filter').hidden = false;
+  field.addEventListener('input', () => {
+    const query = searchableName(field.value);
+    let total = 0;
+    for (const entry of entries) {
+      entry.hidden = !names[Number(entry.dataset.cardId)].includes(query);
+      if (!entry.hidden) total++;
+    }
+    status.textContent = query ? (total ? 'Tìm thấy ' + total + ' lá.' : 'Chưa tìm thấy lá này. Hãy thử tên khác.') : '';
+  });
 }
 
 function shuffleDeck() {
@@ -185,8 +236,8 @@ function spreadRecord(cards) {
   const summary = single ? 'Đọc ý nghĩa lá bài, rồi so sánh ví dụ với tình huống bạn đang nghĩ tới. Câu hỏi ở cuối giúp bạn chọn điều đáng thử.'
     : 'Đọc từ trái sang phải để nhận ra ảnh hưởng của chuyện cũ, điều đang diễn ra và một bước có thể thử tiếp theo.';
   const sections = cards.map((card, index) => ({
-    title: positions[cards.length][index].name + ' · ' + card.name,
-    text: [positions[cards.length][index].guide, ...interpretation(card).map(part => part.label + '\n' + part.text)].join('\n\n'),
+    title: positions[cards.length][index] + ' · ' + card.name,
+    text: [guideForPosition(card, index, cards.length), ...interpretation(card).map(part => part.label + '\n' + part.text)].join('\n\n'),
   }));
   return {
     id: 'tarot-' + cardIds.join('-'), kind: 'tarot', title, subtitle,
@@ -229,6 +280,7 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
           <li><strong>Hướng đi</strong> gợi một bước có thể thử. Kẻ Khờ có thể là lời nhắc chủ động hỏi người ấy về trò họ thích nhất.</li></ol></div>
         </div>
       </details>
+      ${libraryMarkup()}
     </section>
     <section class="tarot-table" aria-label="Bàn trải bài">
       <div class="tarot-toolbar">
@@ -247,10 +299,11 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
   const stage = container.querySelector('.tarot-stage');
   const details = container.querySelector('.tarot-details');
   const redraw = container.querySelector('.tarot-redraw');
+  activateLibrary(container);
 
   function instructions() {
     if (count === 1) return 'Giữ câu hỏi trong đầu và chọn một lá đang úp. Ý nghĩa của lá sẽ hiện bên dưới.';
-    return 'Chọn lá ' + (picks.length + 1) + ' / 3 cho “' + positions[3][picks.length].name + '”. ' + [
+    return 'Chọn lá ' + (picks.length + 1) + ' / 3 cho “' + positions[3][picks.length] + '”. ' + [
       'Lá đầu gợi điều còn ảnh hưởng từ trước.',
       'Lá thứ hai gợi điều đang diễn ra.',
       'Lá cuối gợi một bước có thể thử.',
@@ -278,7 +331,7 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
     redraw.textContent = 'Rút bài mới';
     stage.innerHTML = `<h2 class="tarot-prompt" tabindex="-1">${count === 1 ? 'Lá bài của bạn' : 'Ba lá bài của bạn'}</h2>
       <div class="tarot-faces">${cards.map((card, i) => `<figure class="tarot-face">
-        <img src="${card.image}" alt="${card.name} — ${card.english}"><figcaption>${labels[i].name}</figcaption>
+        <img src="${card.image}" alt="${card.name} — ${card.english}"><figcaption>${labels[i]}</figcaption>
       </figure>`).join('')}</div>`;
     details.innerHTML = `<section class="tarot-reading" aria-label="Luận giải Tarot">
       <div class="tarot-reading-head"><h2>Luận giải trải bài</h2>
@@ -328,7 +381,7 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
       onRead?.(record);
       showReading(picks);
     } else {
-      button.setAttribute('aria-label', 'Đã chọn cho vị trí ' + positions[count][picks.length - 1].name);
+      button.setAttribute('aria-label', 'Đã chọn cho vị trí ' + positions[count][picks.length - 1]);
       button.innerHTML = `<img class="tarot-picked-front" src="${deck[index].image}" alt="${deck[index].name}">`;
       stage.querySelector('.tarot-instruction').textContent = instructions();
       stage.querySelector('.tarot-pick:enabled').focus({ preventScroll: true });
