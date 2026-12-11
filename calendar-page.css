@@ -1,0 +1,196 @@
+.hc-calendar {
+  --hc-line: #ded8c9;
+  --hc-ink: #322d26;
+  --hc-muted: #716b60;
+  --hc-red: #934434;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, 31%);
+  align-items: start;
+  gap: 22px;
+  color: var(--hc-ink);
+  font-family: var(--sans);
+  margin-bottom: 54px;
+}
+
+.hc-month,
+.hc-day-panel {
+  overflow: hidden;
+  background: #fffdf7;
+  border: 1px solid var(--hc-line);
+  border-radius: 14px;
+}
+
+.hc-month-bar,
+.hc-month-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 12px;
+}
+
+.hc-month-bar { padding: 22px 24px 19px; }
+.hc-month-bar h2,
+.hc-almanac-month,
+.hc-almanac-day { font-family: var(--serif); }
+.hc-month-bar h2 { margin: 0; font-size: clamp(23px, 2.1vw, 30px); font-weight: 600; line-height: 1.25; }
+.hc-month-actions { display: flex; align-items: center; gap: 6px; }
+.hc-month-actions button,
+.hc-date-jump input {
+  background: #fffdf8;
+  color: var(--hc-ink);
+  border: 1px solid var(--hc-line);
+  border-radius: 6px;
+  font: inherit;
+}
+.hc-month-actions button {
+  height: 33px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.hc-month-actions .hc-nav-month { width: 33px; padding: 0; }
+.hc-month-actions .hc-today { font-size: 12px; font-weight: 600; }
+.hc-month-actions button:hover,
+.hc-date-jump input:hover { background: #f5efe3; border-color: #c5b694; }
+.hc-month-actions button:disabled { cursor: default; opacity: .4; }
+.hc-calendar :focus-visible { outline: 2px solid var(--hc-red); outline-offset: 2px; }
+.hc-weekdays,
+.hc-month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.hc-weekdays {
+  background: #f4f0e6;
+  color: var(--hc-muted);
+  border-block: 1px solid var(--hc-line);
+  padding-block: 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 650;
+}
+.hc-weekdays span:last-child { color: var(--hc-red); }
+.hc-month-grid { background: #e9e3d7; gap: 1px; }
+.hc-cell {
+  position: relative;
+  padding: 9px 3px;
+  min-height: clamp(53px, 5.1vw, 70px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--hc-ink);
+  background: #fffdf7;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.hc-cell:focus-visible { outline-offset: -3px; z-index: 1; }
+.hc-cell:hover { background: #f5eddf; }
+.hc-solar { font-size: 17px; line-height: 1.2; font-weight: 600; }
+.hc-lunar { color: #846448; font-size: 11px; line-height: 1.22; }
+.hc-sunday .hc-solar { color: var(--hc-red); }
+.hc-outside { background: #f8f6ef; }
+.hc-outside :is(.hc-solar,.hc-lunar) { color: #857f72; font-weight: 400; }
+.hc-cell[aria-current="date"]::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b48440;
+}
+.hc-cell[aria-pressed="true"] { background: var(--hc-red); }
+.hc-cell[aria-pressed="true"] .hc-solar { color: #fffaf0; }
+.hc-cell[aria-pressed="true"] .hc-lunar { color: #f5dcb0; }
+.hc-cell[aria-pressed="true"]:focus-visible { outline-color: #f5dcb0; }
+.hc-cell:disabled { cursor: default; }
+.hc-month-foot { padding: 14px 21px; border-top: 1px solid var(--hc-line); }
+.hc-legend,
+.hc-legend span,
+.hc-date-jump { display: inline-flex; align-items: center; }
+.hc-legend,
+.hc-date-jump { gap: 10px; font-size: 12px; color: var(--hc-muted); }
+.hc-legend { gap: 14px; }
+.hc-legend span { gap: 6px; }
+.hc-legend span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--hc-ink); }
+.hc-legend span:last-child::before { background: #a67d50; }
+.hc-date-jump input { min-width: 0; padding: 6px 7px; font-size: 12px; }
+.hc-almanac {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 25px 18px 29px;
+  text-align: center;
+  color: #fff4db;
+  background: radial-gradient(ellipse at 43% 20%, #954b3a 0, #833c2d 66%, #783224 100%);
+}
+.hc-almanac::before,
+.hc-almanac::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  width: 165px;
+  height: 165px;
+  border: 1px solid #dfbd8490;
+  outline: 1px dashed #dfbd8466;
+  outline-offset: 6px;
+  border-radius: 50%;
+  opacity: .45;
+}
+.hc-almanac::before { top: -117px; left: -58px; }
+.hc-almanac::after { right: -112px; bottom: -88px; }
+.hc-almanac-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: #f0d4a4;
+  font-weight: 650;
+}
+.hc-almanac-day { font-size: clamp(60px, 6vw, 88px); line-height: 1.15; margin: 3px 0 1px; }
+.hc-almanac-month { font-size: 22px; }
+.hc-almanac-year { font-size: 12px; margin-top: 5px; color: #f0d4a4; }
+.hc-day-details { padding: 20px 22px; }
+.hc-solar-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hc-line);
+  font-size: 14px;
+  font-weight: 600;
+}
+.hc-solar-detail svg { color: #a27b3b; flex: 0 0 auto; }
+.hc-day-details dl { margin: 14px 0 0; display: grid; gap: 9px; }
+.hc-day-details dl div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 13px; }
+.hc-day-details dt { color: var(--hc-muted); }
+.hc-day-details dd { font-weight: 550; margin: 0; }
+
+@media (max-width: 760px) {
+  .hc-calendar { grid-template-columns: 1fr; gap: 16px; }
+  .hc-day-panel { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); }
+  .hc-almanac { padding: 16px 10px 20px; }
+  .hc-day-details { align-self: center; padding: 15px; }
+}
+@media (max-width: 470px) {
+  .hc-month-bar { padding: 16px 13px; gap: 8px; }
+  .hc-month-bar h2 { font-size: 22px; }
+  .hc-month-actions { gap: 3px; }
+  .hc-month-actions .hc-nav-month { width: 27px; }
+  .hc-month-actions .hc-today { padding: 0 7px; }
+  .hc-month-foot { padding: 12px; }
+  .hc-legend { gap: 8px; }
+  .hc-legend, .hc-date-jump { font-size: 11px; }
+  .hc-date-jump { gap: 5px; }
+  .hc-day-details dl div { font-size: 12px; }
+  .hc-solar-detail { font-size: 12px; gap: 5px; }
+}

@@ -1,0 +1,178 @@
+import './reading-page.css';
+import { canChiYear, dateKey, solarToLunar, vietnamToday } from './calendar.js';
+import { icon, motif } from './icons.js';
+import { getBirthReading, getCompatibility, getDailyReading, SIGNS } from './readings.js';
+
+const pageContent = {
+  life: {
+    formTitle: 'Thông tin ngày sinh',
+    submit: 'Xem luận giải',
+    emptyTitle: 'Luận giải theo ngày sinh',
+    emptyText: 'Nhập ngày sinh để biết mình thuộc con giáp nào và xem luận giải về công việc, tình cảm.',
+  },
+  daily: {
+    formTitle: 'Chọn tuổi và ngày',
+    submit: 'Xem tử vi',
+  },
+  match: {
+    formTitle: 'Năm sinh của hai người',
+    submit: 'Xem độ hợp tuổi',
+    emptyTitle: 'Luận giải tuổi đôi lứa',
+    emptyText: 'Nhập hai năm sinh âm lịch để tìm hiểu cách hai tuổi trò chuyện và đồng hành.',
+  },
+};
+
+function indexForYear(year) {
+  return ((year - 4) % 12 + 12) % 12;
+}
+
+function displayDate(key) {
+  return key.split('-').reverse().join('/');
+}
+
+function fieldsFor(kind, today, lastLunarYear) {
+  if (kind === 'life') {
+    return `<label class="read-field">Ngày sinh dương lịch
+      <input type="date" name="birth" min="0001-01-01" max="${today}" required autocomplete="bday">
+    </label>`;
+  }
+  if (kind === 'daily') {
+    return `<label class="read-field">Con giáp của bạn
+      <span class="read-select">
+        <select name="sign">${SIGNS.map((name, index) => `<option value="${index}">Tuổi ${name}</option>`).join('')}</select>
+        ${icon('down', 16)}
+      </span>
+    </label>
+    <label class="read-field">Ngày xem
+      <input type="date" name="day" min="0001-01-01" max="9999-12-31" value="${today}" required>
+    </label>`;
+  }
+  return `<label class="read-field">Năm sinh âm lịch của bạn
+    <input type="number" name="first" min="1" max="${lastLunarYear}" step="1" inputmode="numeric" placeholder="Ví dụ 1996" required>
+  </label>
+  <label class="read-field">Năm sinh âm lịch của người ấy
+    <input type="number" name="second" min="1" max="${lastLunarYear}" step="1" inputmode="numeric" placeholder="Ví dụ 1998" required>
+  </label>`;
+}
+
+function makeRecord(kind, fields) {
+  if (kind === 'life') {
+    const key = fields.birth.value;
+    const [year, month, day] = key.split('-').map(Number);
+    const lunar = solarToLunar(day, month, year);
+    const reading = getBirthReading(indexForYear(lunar.year));
+    const subtitle = `Sinh ngày ${displayDate(key)} · Âm lịch ${lunar.day}/${lunar.month}${lunar.leap ? ' nhuận' : ''}, năm ${canChiYear(lunar.year)}`;
+    return { id: 'life-' + key, kind, title: reading.title, subtitle, reading };
+  }
+  if (kind === 'daily') {
+    const sign = Number(fields.sign.value);
+    const key = fields.day.value;
+    const reading = getDailyReading(sign, key);
+    return { id: `daily-${sign}-${key}`, kind, title: reading.title, subtitle: `Ngày ${displayDate(key)}`, reading };
+  }
+  const first = fields.first.valueAsNumber;
+  const second = fields.second.valueAsNumber;
+  const reading = getCompatibility(indexForYear(first), indexForYear(second));
+  const subtitle = `${canChiYear(first)} (${first}) · ${canChiYear(second)} (${second})`;
+  return { id: `match-${first}-${second}`, kind, title: reading.title, subtitle, reading };
+}
+
+function readResult(panel, record, { onSave, isSaved }) {
+  const { kind, reading, subtitle } = record;
+  const saved = isSaved(record.id);
+  panel.innerHTML = `<header class="read-result-head">
+      <span class="read-result-symbol">${motif(kind)}</span>
+      <div><h2 tabindex="-1">${reading.title}</h2><p>${subtitle}</p></div>
+    </header>
+    <p class="read-summary">${reading.summary}</p>
+    <div class="read-sections">
+      ${reading.sections.map(({ title, text }) => `<section><h3>${title}</h3><p>${text}</p></section>`).join('')}
+    </div>
+    ${reading.color ? `<div class="read-details">
+      <span><b>Sắc màu</b> ${reading.color}</span><span><b>Con số may mắn</b> ${reading.number}</span>
+    </div>` : ''}
+    <div class="read-actions">
+      <button type="button" class="read-save" ${saved ? 'disabled' : ''}>
+        ${icon(saved ? 'check' : 'bookmark', 16)} ${saved ? 'Đã lưu luận giải' : 'Lưu luận giải'}
+      </button>
+      <span class="read-save-note" role="status"></span>
+    </div>`;
+  const save = panel.querySelector('.read-save');
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    try {
+      await onSave(record);
+      if (isSaved(record.id)) {
+        save.innerHTML = `${icon('check', 16)} Đã lưu luận giải`;
+      } else {
+        save.disabled = false;
+        panel.querySelector('.read-save-note').textContent = 'Chưa lưu được. Bạn có thể thử lại.';
+      }
+    } catch {
+      save.disabled = false;
+      panel.querySelector('.read-save-note').textContent = 'Chưa lưu được. Bạn có thể thử lại.';
+    }
+  });
+}
+
+function validationMessage(field) {
+  const { validity, name } = field;
+  if (name === 'birth' && validity.rangeOverflow) return 'Ngày sinh cần là hôm nay hoặc một ngày trước đó.';
+  if (name === 'first' || name === 'second') {
+    const person = name === 'first' ? 'bạn' : 'người ấy';
+    if (validity.valueMissing && !validity.badInput) return `Vui lòng nhập năm sinh âm lịch của ${person}.`;
+    return `Năm sinh âm lịch của ${person} cần là số nguyên từ 1 đến ${field.max}.`;
+  }
+  return name === 'birth' ? 'Vui lòng nhập ngày sinh dương lịch hợp lệ.' : 'Vui lòng chọn ngày xem hợp lệ.';
+}
+
+export function mountReading(container, kind, actions) {
+  const config = pageContent[kind];
+  const now = vietnamToday();
+  const today = dateKey(now);
+  const lastLunarYear = solarToLunar(now.day, now.month, now.year).year;
+  const errorId = 'read-error-' + kind;
+  container.innerHTML = `<div class="read-layout">
+    <form class="read-form" novalidate>
+      <h2>${config.formTitle}</h2>
+      ${fieldsFor(kind, today, lastLunarYear)}
+      <p class="read-error" id="${errorId}" role="alert"></p>
+      <button class="read-submit" type="submit">${config.submit} ${icon('arrow', 17)}</button>
+    </form>
+    <article class="read-result" aria-label="Luận giải"></article>
+  </div>`;
+  const form = container.querySelector('.read-form');
+  const panel = container.querySelector('.read-result');
+  const error = form.querySelector('.read-error');
+  if (kind === 'daily') {
+    readResult(panel, makeRecord(kind, form.elements), actions);
+  } else {
+    panel.innerHTML = `<div class="read-empty"><span class="read-empty-symbol">${motif(kind)}</span>
+      <h2>${config.emptyTitle}</h2><p>${config.emptyText}</p></div>`;
+  }
+  const clearError = () => {
+    const field = form.querySelector('[aria-invalid="true"]');
+    if (field) {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
+    error.textContent = '';
+  };
+  form.addEventListener('input', event => {
+    if (event.target.hasAttribute('aria-invalid')) clearError();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    clearError();
+    const invalid = form.querySelector(':invalid');
+    if (invalid) {
+      error.textContent = validationMessage(invalid);
+      invalid.setAttribute('aria-invalid', 'true');
+      invalid.setAttribute('aria-describedby', errorId);
+      invalid.focus();
+      return;
+    }
+    readResult(panel, makeRecord(kind, form.elements), actions);
+    panel.querySelector('h2').focus();
+  });
+}
