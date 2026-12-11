@@ -87,7 +87,7 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
         <div class="tarot-guide-body"><div><h3>Khi nào nên rút một lá?</h3>
           <p>Chọn <strong>Một lá</strong> để tập trung vào một ý. Với câu hỏi về nhóm mới, nếu rút Pháp Sư, hãy nghĩ xem bạn đã có sẵn sở thích hay kỹ năng nào để làm quen. Chẳng hạn, bạn có thể rủ một người cùng chơi trò cả hai thích.</p>
           <h3>Lưu và xem lại</h3>
-          <p>Trải bài hoàn tất sẽ xuất hiện trong <a href="#lich-su">Lịch sử tra cứu</a> trên trình duyệt này. Bấm <strong>Lưu trải bài</strong> để đánh dấu trong mục Đã lưu. <strong>Rút bài mới</strong> sẽ trộn bộ bài và bắt đầu lượt khác.</p></div>
+          <p>Trải bài hoàn tất sẽ xuất hiện trong <a href="${import.meta.env.BASE_URL}#lich-su">Lịch sử tra cứu</a> trên trình duyệt này. Bấm <strong>Lưu trải bài</strong> để đánh dấu trong mục Đã lưu. <strong>Rút bài mới</strong> sẽ trộn bộ bài và bắt đầu lượt khác.</p></div>
           <div><h3>Ba lá kể một câu chuyện thế nào?</h3>
           <p>Chọn <strong>Ba lá</strong> rồi lần lượt chọn ba lá đang úp. Với cùng câu hỏi về nhóm mới, một trải bài có thể đọc như sau.</p>
           <ol class="tarot-position-list"><li><strong>Chuyện đã qua</strong> xem điều còn ảnh hưởng từ trước. Nếu gặp Ẩn Sĩ, bạn có thể nhớ lại thói quen đứng riêng quan sát khi đến chỗ lạ.</li>
@@ -105,7 +105,7 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
         </div>
       </div>
       <div class="tarot-stage"></div>
-      <div class="tarot-table-foot"><a href="#lich-su">Lịch sử tra cứu ${icon('right', 14)}</a>
+      <div class="tarot-table-foot"><a href="${import.meta.env.BASE_URL}#lich-su">Lịch sử tra cứu ${icon('right', 14)}</a>
         <button type="button" class="tarot-redraw">Trộn lại bài</button></div>
     </section>
     <div class="tarot-details"></div>

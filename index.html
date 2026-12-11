@@ -12,25 +12,25 @@
     <a class="skip-link" href="#noi-dung">Đến nội dung chính</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="#trang-chu" aria-label="Huyền Các – Trang chủ">
+        <a class="brand" href="%BASE_URL%" aria-label="Huyền Các – Trang chủ">
           <img src="/favicon.svg" width="40" height="40" alt=""><span>Huyền Các</span>
         </a>
         <nav class="main-nav" aria-label="Điều hướng chính">
-          <a data-nav="home" href="#trang-chu">Trang chủ</a>
-          <div class="menu-wrap">
-            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="category-menu">Danh mục <span data-icon="down"></span></button>
-            <div class="dropdown" id="category-menu" hidden></div>
-          </div>
-          <a data-nav="calendar" href="#lich-am-duong">Lịch âm dương</a>
+          <a data-nav="home" href="%BASE_URL%">Trang chủ</a>
+          <details class="menu-wrap">
+            <summary class="menu-toggle">Danh mục <span data-icon="down"></span></summary>
+            <div class="dropdown" id="category-menu"></div>
+          </details>
+          <a data-nav="calendar" href="%BASE_URL%lich-am-duong/">Lịch âm dương</a>
         </nav>
         <nav class="personal-nav" aria-label="Tra cứu cá nhân">
-          <a class="history-nav" href="#lich-su" aria-label="Lịch sử tra cứu" title="Lịch sử tra cứu"><span data-icon="history"></span><span class="nav-label">Lịch sử</span></a>
-          <a class="saved-nav" href="#da-luu" aria-label="Bài xem đã lưu" title="Bài xem đã lưu"><span data-icon="bookmark"></span><span class="nav-label">Đã lưu</span><span class="saved-count" hidden></span></a>
+          <a class="history-nav" href="%BASE_URL%#lich-su" aria-label="Lịch sử tra cứu" title="Lịch sử tra cứu"><span data-icon="history"></span><span class="nav-label">Lịch sử</span></a>
+          <a class="saved-nav" href="%BASE_URL%#da-luu" aria-label="Bài xem đã lưu" title="Bài xem đã lưu"><span data-icon="bookmark"></span><span class="nav-label">Đã lưu</span><span class="saved-count" hidden></span></a>
         </nav>
       </div>
     </header>
     <main id="noi-dung" tabindex="-1"></main>
-    <footer><div class="wrap footer-inner"><a class="footer-brand" href="#trang-chu"><img src="/favicon.svg" width="26" height="26" alt="">Huyền Các</a><span>Tử vi và lịch pháp phương Đông</span><a href="#danh-muc">Danh mục tra cứu <span data-icon="up-right"></span></a></div></footer>
+    <footer><div class="wrap footer-inner"><a class="footer-brand" href="%BASE_URL%"><img src="/favicon.svg" width="26" height="26" alt="">Huyền Các</a><span>Tử vi và lịch pháp phương Đông</span><a href="%BASE_URL%#danh-muc">Danh mục tra cứu <span data-icon="up-right"></span></a></div></footer>
     <div class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/app.js"></script>
   </body>

@@ -10,17 +10,24 @@ import { mountReading } from './reading-page.js';
 import { mountTarot, tarotNotes } from './tarot-page.js';
 import { TAROT_DECK } from './tarot-deck.js';
 import { HISTORY_PREFIX, clearHistory, listHistory, recordHistory, removeHistory } from './reading-history.js';
+import { categories, homePage, publicPages } from './site-pages.js';
+import { setPageHead } from './site-head.js';
 
-const categories = [
-  { kind: 'life', slug: 'tu-vi-tron-doi', title: 'Tử vi trọn đời', text: 'Tìm hiểu tính cách, công việc và tình duyên qua năm sinh của bạn.', note: 'Theo ngày sinh dương lịch', icon: 'compass' },
-  { kind: 'daily', slug: 'tu-vi-hang-ngay', title: 'Tử vi hằng ngày', text: 'Khám phá vận trình trong ngày dành riêng cho 12 con giáp.', note: 'Chọn tuổi và ngày xem', icon: 'sun' },
-  { kind: 'match', slug: 'xem-tuoi-hop', title: 'Xem tuổi hợp', text: 'Khám phá sự hòa hợp của hai người theo tuổi và địa chi.', note: 'Theo năm sinh âm lịch', icon: 'heart' },
-  { kind: 'calendar', slug: 'lich-am-duong', title: 'Lịch âm dương', text: 'Đối chiếu ngày âm, ngày dương và tra cứu Can Chi mỗi ngày.', note: 'Lịch Việt Nam · UTC+7', icon: 'calendar' },
-  { kind: 'tarot', slug: 'xem-tarot', title: 'Xem Tarot', text: 'Chọn lá bài, khám phá ý nghĩa hình vẽ và liên hệ với một câu hỏi của bạn.', note: 'Có hướng dẫn cho người mới', icon: 'tarot' }
-];
+const base = import.meta.env.BASE_URL;
+function pagePath(slug) {
+  return slug ? base + slug + '/' : base;
+}
+function pageAt(pathname) {
+  const path = pathname.replace(/\/index\.html$/, '/').replace(/\/$/, '');
+  return publicPages.find(page => pagePath(page.slug).slice(0, -1) === path);
+}
+function isLibrary(fragment) {
+  return fragment === 'lich-su' || fragment === 'da-luu' || fragment.startsWith('bai-luu/') || fragment.startsWith('lich-su/');
+}
 const main = document.querySelector('main');
 const menuToggle = document.querySelector('.menu-toggle');
 const menu = document.getElementById('category-menu');
+const menuWrap = menu.closest('details');
 const storeKey = 'huyen-cac.saved.v1';
 const weekdays = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
 function readSaved() {
@@ -40,23 +47,18 @@ document.querySelector('.skip-link').addEventListener('click', event => {
   event.preventDefault();
   main.focus();
 });
-menu.innerHTML = categories.map(cat => `<a href="#${cat.slug}" class="theme-${cat.kind}"><span class="menu-icon">${icon(cat.icon)}</span>${cat.title}</a>`).join('');
-function toggleMenu(open) {
-  menu.hidden = !open;
-  menuToggle.setAttribute('aria-expanded', String(open));
-}
-menuToggle.addEventListener('click', () => toggleMenu(menu.hidden));
+menu.innerHTML = categories.map(cat => `<a href="${pagePath(cat.slug)}" class="theme-${cat.kind}"><span class="menu-icon">${icon(cat.icon)}</span>${cat.title}</a>`).join('');
 document.addEventListener('click', event => {
-  if (!event.target.closest('.menu-wrap') || event.target.closest('.dropdown a')) toggleMenu(false);
+  if (!menuWrap.contains(event.target) || event.target.closest('.dropdown a')) menuWrap.open = false;
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !menu.hidden) {
-    toggleMenu(false);
+  if (event.key === 'Escape' && menuWrap.open) {
+    menuWrap.open = false;
     menuToggle.focus();
   }
 });
 document.addEventListener('focusin', event => {
-  if (!event.target.closest('.menu-wrap')) toggleMenu(false);
+  if (!menuWrap.contains(event.target)) menuWrap.open = false;
 });
 let toastTimer;
 function message(text) {
@@ -87,7 +89,7 @@ function sectionMark(label) {
   return `<div class="eyebrow"><span class="mark-line"></span>${label}</div>`;
 }
 function card(category) {
-  return `<a class="category-card theme-${category.kind}" href="#${category.slug}">
+  return `<a class="category-card theme-${category.kind}" href="${pagePath(category.slug)}">
     <div class="card-top"><span class="motif-holder">${motif(category.kind)}</span><span class="card-arrow">${icon('up-right', 17)}</span></div>
     <h3>${category.title}</h3><p>${category.text}</p>
     <div class="card-foot"><span class="tiny-dot"></span>${category.note}</div>
@@ -99,7 +101,7 @@ function dailyAlmanac() {
   const lunar = solarToLunar(day, month, year);
   const weekday = weekdays[new Date(dateKey(today) + 'T12:00:00Z').getUTCDay()];
   return `<section class="almanac" aria-labelledby="almanac-title">
-    <div class="almanac-heading"><div class="almanac-title"><span class="almanac-symbol">${icon('calendar', 20)}</span><h2 id="almanac-title">Lịch âm hôm nay</h2></div><a href="#lich-am-duong">Xem lịch tháng ${icon('arrow', 16)}</a></div>
+    <div class="almanac-heading"><div class="almanac-title"><span class="almanac-symbol">${icon('calendar', 20)}</span><h2 id="almanac-title">Lịch âm hôm nay</h2></div><a href="${pagePath('lich-am-duong')}">Xem lịch tháng ${icon('arrow', 16)}</a></div>
     <div class="almanac-body"><div class="today-block"><span class="date-number">${String(day).padStart(2,'0')}</span><div><b>${weekday}</b><span>Tháng ${month} năm ${year}</span></div></div>
     <div class="almanac-value"><span>Ngày âm lịch</span><b>${lunar.day} tháng ${lunar.month}${lunar.leap ? ' nhuận' : ''}</b></div>
     <div class="almanac-value"><span>Can Chi ngày</span><b>${canChiDay(day, month, year)}</b></div>
@@ -113,7 +115,7 @@ function home() {
     <div class="hero-kicker">${icon('star', 15)}<span>TỬ VI PHƯƠNG ĐÔNG</span><i></i></div>
     <h1>Khám phá vận mệnh,<br><em>thấu hiểu bản thân.</em></h1>
     <p>Tra cứu tử vi, xem tuổi hợp và khám phá lịch âm dương<br class="desktop-break"> theo văn hóa phương Đông.</p>
-    <div class="hero-actions"><a class="primary-btn" href="#tu-vi-tron-doi">Xem tử vi của tôi ${icon('arrow', 17)}</a><a class="secondary-btn" href="#danh-muc">${icon('grid', 16)} Danh mục tra cứu</a></div>
+    <div class="hero-actions"><a class="primary-btn" href="${pagePath('tu-vi-tron-doi')}">Xem tử vi của tôi ${icon('arrow', 17)}</a><a class="secondary-btn" href="${base}#danh-muc">${icon('grid', 16)} Danh mục tra cứu</a></div>
     </div></div></section>
     <div class="wrap home-lower"><section id="danh-muc" class="categories" aria-labelledby="categories-title">
       ${sectionMark('KHÁM PHÁ')}<div class="section-heading"><h2 id="categories-title">Danh mục tra cứu</h2><span class="heading-rule"></span><span class="heading-flower">✧</span></div>
@@ -121,7 +123,7 @@ function home() {
     </section>${dailyAlmanac()}</div>`;
 }
 function pageFrame(title, description, inner, category) {
-  return `<div class="wrap subpage"><nav class="breadcrumbs" aria-label="Đường dẫn"><a href="#trang-chu">Trang chủ</a>${icon('right', 13)}<span>${esc(title)}</span></nav>
+  return `<div class="wrap subpage"><nav class="breadcrumbs" aria-label="Đường dẫn"><a href="${base}">Trang chủ</a>${icon('right', 13)}<span>${esc(title)}</span></nav>
     <div class="page-intro ${category ? 'theme-' + category.kind : ''}">${category ? '<span class="intro-motif">' + motif(category.kind) + '</span>' : ''}
     <div><h1>${esc(title)}</h1><p>${esc(description)}</p></div></div>${inner}</div>`;
 }
@@ -168,17 +170,49 @@ function savedArticle(item, inHistory) {
     ${reading.color ? '<p class="article-facts">Sắc màu trong ngày · ' + esc(reading.color) + ' &nbsp; | &nbsp; Con số trong ngày · ' + esc(reading.number) + '</p>' : ''}<a class="secondary-btn" href="${inHistory ? '#lich-su' : '#da-luu'}">${icon('left',16)} ${inHistory ? 'Về lịch sử tra cứu' : 'Về danh sách đã lưu'}</a></article>`;
   main.innerHTML = pageFrame(item.title, item.subtitle, article, cat);
 }
+function lookupGuide(kind) {
+  if (kind === 'life') {
+    return `<section class="lookup-guide"><h2>Vì sao cần ngày sinh dương lịch?</h2>
+      <p>Huyền Các đổi ngày sinh của bạn sang âm lịch để xác định năm Can Chi và con giáp. Hai người sinh cùng năm dương lịch vẫn có thể khác tuổi âm nếu một người sinh trước Tết Nguyên đán và người kia sinh sau Tết.</p>
+      <p>Ví dụ, ngày 9 tháng 2 năm 2024 còn thuộc năm Quý Mão. Sang ngày 10 tháng 2, tức mùng một Tết, năm âm lịch đã là Giáp Thìn. Bạn có thể <a href="${pagePath('lich-am-duong')}">đối chiếu ngày sinh trên lịch âm dương</a>.</p></section>`;
+  }
+  if (kind === 'match') {
+    return `<section class="lookup-guide"><h2>Đối chiếu tuổi của hai người như thế nào?</h2>
+      <p>Điền năm sinh âm lịch của mỗi người bằng số, chẳng hạn 1996. Công cụ xác định địa chi của từng năm rồi đối chiếu hai con giáp theo quan niệm dân gian. Ví dụ, Tý và Sửu là một cặp lục hợp, tên gọi cho hai tuổi được xem là bổ trợ cho nhau.</p>
+      <p>Nếu một trong hai người sinh gần Tết, bạn có thể <a href="${pagePath('tu-vi-tron-doi')}">kiểm tra con giáp theo ngày sinh</a> trước. Phần luận giải có gợi ý trò chuyện để hai bạn đối chiếu với trải nghiệm của mình.</p></section>`;
+  }
+  if (kind === 'calendar') {
+    return `<section class="lookup-guide"><h2>Cách đọc lịch âm dương</h2>
+      <p>Chọn một ngày trên lịch tháng hoặc nhập ngày dương lịch vào ô “Chọn ngày”. Số lớn trong mỗi ô là ngày dương, số nhỏ bên dưới là ngày âm. Ngày đầu tháng âm được ghi kèm số tháng, chẳng hạn 1/8 là mùng một tháng Tám âm lịch.</p>
+      <p>Bảng chi tiết cho biết tên Can Chi của ngày, tháng và năm theo lịch Việt Nam (UTC+7). Can Chi ghép một thiên can với một địa chi, như năm Giáp Thìn. Khi có hai tháng âm cùng số, chữ “nhuận” giúp bạn phân biệt tháng thứ hai.</p></section>`;
+  }
+  if (kind === 'daily') {
+    return `<section class="lookup-guide"><h2>Cách xem tử vi hằng ngày theo con giáp</h2>
+      <p>Chọn con giáp của bạn, chọn ngày dương lịch muốn tra rồi nhấn “Xem tử vi”. Kết quả gồm luận giải về công việc và tình cảm, một gợi ý dành cho ngày đã chọn, cùng sắc màu và con số đi kèm.</p>
+      <p>Con giáp được tính theo năm âm lịch. Nếu sinh vào tháng Một hoặc tháng Hai dương lịch và chưa rõ mình thuộc tuổi nào, bạn có thể <a href="${pagePath('tu-vi-tron-doi')}">tra con giáp theo ngày sinh</a> trước.</p></section>`;
+  }
+  return '';
+}
+let lastRenderedUrl;
 function render() {
-  const route = location.hash.slice(1) || 'trang-chu';
-  const cat = categories.find(c => c.slug === route);
-  const isHome = ['trang-chu', 'danh-muc', 'noi-dung'].includes(route);
-  toggleMenu(false);
+  let route = location.hash.slice(1);
+  const legacy = route === 'trang-chu' ? homePage : categories.find(page => page.slug === route);
+  if (legacy) {
+    history.replaceState(null, '', pagePath(legacy.slug) + location.search);
+    route = '';
+  } else if ((isLibrary(route) || route === 'danh-muc') && location.pathname !== base) {
+    history.replaceState(null, '', base + location.search + location.hash);
+  }
+  lastRenderedUrl = location.href;
+  const page = pageAt(location.pathname) || homePage;
+  const cat = page.kind ? page : null;
+  menuWrap.open = false;
   document.querySelectorAll('[aria-current="page"]').forEach(el => el.removeAttribute('aria-current'));
   let activeNav;
-  let title;
+  setPageHead(document, page, heroArt);
+  document.querySelector('meta[data-local-view]')?.remove();
   if (cat) {
-    title = cat.title;
-    main.innerHTML = pageFrame(cat.title, cat.text, '<div id="service-content"></div>', cat);
+    main.innerHTML = pageFrame(cat.title, cat.text, '<div id="service-content"></div>' + lookupGuide(cat.kind), cat);
     const container = document.getElementById('service-content');
     if (cat.kind === 'calendar') {
       mountCalendar(container);
@@ -189,7 +223,7 @@ function render() {
       else mountReading(container, cat.kind, actions);
       activeNav = '.menu-toggle';
     }
-  } else if (route === 'da-luu' || route.startsWith('bai-luu/') || route === 'lich-su' || route.startsWith('lich-su/')) {
+  } else if (isLibrary(route)) {
     const inHistory = route === 'lich-su' || route.startsWith('lich-su/');
     const entries = inHistory ? listHistory() : saved;
     let item;
@@ -197,22 +231,42 @@ function render() {
       try { item = entries.find(r => r.id === decodeURIComponent(route.slice(route.indexOf('/') + 1))); } catch { /* Unknown reading link. */ }
     }
     if (item) savedArticle(item, inHistory); else libraryPage(inHistory);
-    title = item?.title || (inHistory ? 'Lịch sử tra cứu' : 'Đã lưu');
+    document.title = (item?.title || (inHistory ? 'Lịch sử tra cứu' : 'Đã lưu')) + ' · Huyền Các';
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex';
+    robots.setAttribute('data-local-view', '');
+    document.head.append(robots);
     activeNav = inHistory ? '.history-nav' : '.saved-nav';
   } else {
     main.innerHTML = home();
     activeNav = '[data-nav="home"]';
   }
   document.querySelector(activeNav)?.setAttribute('aria-current', 'page');
-  document.title = title ? title + ' · Huyền Các' : 'Huyền Các · Tử vi phương Đông';
   if (route === 'danh-muc') {
     requestAnimationFrame(() => document.getElementById('danh-muc')?.scrollIntoView({block: 'start'}));
   } else {
     window.scrollTo(0, 0);
-    if (isHome && route === 'noi-dung') main.focus();
+    if (route === 'noi-dung') main.focus();
   }
 }
-window.addEventListener('hashchange', render);
+// Direct requests use the static HTML files. In-page navigation keeps local reading state alive.
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || !pageAt(url.pathname)) return;
+  event.preventDefault();
+  if (url.href !== location.href) history.pushState(null, '', url);
+  render();
+  main.focus({preventScroll: true});
+});
+function restoreRoute() {
+  if (location.href !== lastRenderedUrl) render();
+}
+window.addEventListener('popstate', restoreRoute);
+window.addEventListener('hashchange', restoreRoute);
 window.addEventListener('storage', event => {
   if (event.key === null || event.key.startsWith(HISTORY_PREFIX)) {
     if (location.hash === '#lich-su' || location.hash.startsWith('#lich-su/')) render();

@@ -147,7 +147,7 @@ export function mountReading(container, kind, actions) {
         ${fieldsFor(kind, today, lastLunarYear)}
         <p class="read-error" id="${errorId}" role="alert"></p>
         <button class="read-submit" type="submit">${config.submit} ${icon('arrow', 17)}</button>
-        ${isBirth ? `<a class="birth-history" href="#lich-su">Lịch sử tra cứu ${icon('right', 14)}</a>` : ''}
+        ${isBirth ? `<a class="birth-history" href="${import.meta.env.BASE_URL}#lich-su">Lịch sử tra cứu ${icon('right', 14)}</a>` : ''}
       </div>
     </form>
     <article class="read-result" aria-label="Luận giải"></article>
