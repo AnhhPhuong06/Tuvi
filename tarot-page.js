@@ -3,9 +3,33 @@ import { icon } from './icons.js';
 import { TAROT_DECK } from './tarot-deck.js';
 
 const positions = {
-  1: ['Thông điệp dành cho bạn'],
-  3: ['Chuyện đã qua', 'Hiện tại', 'Hướng đi'],
+  1: [
+    { name: 'Thông điệp dành cho bạn', guide: 'Liên hệ hình ảnh trên lá bài với câu hỏi ban đầu. Chi tiết nào khiến bạn nghĩ đến chuyện của mình?' },
+  ],
+  3: [
+    { name: 'Chuyện đã qua', guide: 'Đọc lá này như một lời gợi nhớ. Trải nghiệm hay thói quen nào từ trước vẫn đang ảnh hưởng đến cách bạn nhìn chuyện này?' },
+    { name: 'Hiện tại', guide: 'Đối chiếu lá bài với điều đang diễn ra. Hôm nay bạn có cảm xúc, điều kiện hay sự hỗ trợ nào giống với hình ảnh trên lá?' },
+    { name: 'Hướng đi', guide: 'Dùng lá này để nghĩ về một lựa chọn sắp tới. Bạn có thể thử bước nhỏ nào rồi quan sát xem điều gì thay đổi?' },
+  ],
 };
+
+function interpretation(card) {
+  return [
+    { label: 'Ý nghĩa lá bài', text: card.meaning },
+    { label: 'Ví dụ đời thường', text: card.example },
+    { label: 'Câu hỏi dành cho bạn', text: card.reflection },
+  ];
+}
+
+export function tarotNotes(cards) {
+  const spread = positions[cards.length];
+  if (!spread) return '';
+  return `<div class="tarot-notes">${cards.map((card, i) => `<article class="tarot-interpretation">
+    <div class="tarot-note-heading"><span class="tarot-position">${spread[i].name}</span>
+      <h3>${card.name}</h3><i lang="en">${card.english}</i><p class="tarot-position-guide">${spread[i].guide}</p></div>
+    <dl class="tarot-text">${interpretation(card).map(part => `<div><dt>${part.label}</dt><dd>${part.text}</dd></div>`).join('')}</dl>
+  </article>`).join('')}</div>`;
+}
 
 function shuffleDeck() {
   const deck = [...TAROT_DECK];
@@ -24,11 +48,11 @@ function spreadRecord(cards) {
   const single = cards.length === 1;
   const title = single ? cards[0].name : 'Trải bài ba lá';
   const subtitle = single ? 'Tarot một lá · ' + cards[0].english : cards.map(card => card.name).join(' · ');
-  const summary = single ? 'Một lá bài để soi chiếu câu hỏi bạn đang nghĩ tới.'
-    : 'Ba lá gợi mở cách nhìn lại chuyện đã qua, hiểu hiện tại và cân nhắc bước tiếp theo.';
+  const summary = single ? 'Đọc ý nghĩa lá bài, rồi so sánh ví dụ với tình huống bạn đang nghĩ tới. Câu hỏi ở cuối giúp bạn chọn điều đáng thử.'
+    : 'Đọc từ trái sang phải để nhận ra ảnh hưởng của chuyện cũ, điều đang diễn ra và một bước có thể thử tiếp theo.';
   const sections = cards.map((card, index) => ({
-    title: positions[cards.length][index] + ' · ' + card.name,
-    text: card.meaning + '\n\n' + card.reflection,
+    title: positions[cards.length][index].name + ' · ' + card.name,
+    text: [positions[cards.length][index].guide, ...interpretation(card).map(part => part.label + '\n' + part.text)].join('\n\n'),
   }));
   return {
     id: 'tarot-' + cardIds.join('-'), kind: 'tarot', title, subtitle,
@@ -54,6 +78,24 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
   let record;
 
   container.innerHTML = `<div class="tarot-page">
+    <section class="tarot-guide" aria-labelledby="tarot-guide-title">
+      <div class="tarot-guide-lead"><div><h2 id="tarot-guide-title">Lần đầu xem Tarot?</h2>
+        <p>Tarot dùng hình ảnh trên lá bài để bạn suy nghĩ về một câu hỏi. Ở đây, bộ Ẩn chính gồm 22 lá vẽ những bước ngoặt quen thuộc như bắt đầu một việc, đứng trước lựa chọn hay đổi hướng.</p></div>
+        <div class="tarot-guide-question"><h3>Bắt đầu từ một câu hỏi</h3>
+        <p>Chọn một tình huống cụ thể và hỏi về điều mình có thể làm. Nếu sắp vào nhóm mới, thử hỏi <em>“Mình có thể bắt chuyện thế nào trong buổi đầu?”</em></p></div></div>
+      <details class="tarot-guide-more"><summary>Cách chọn một lá, ba lá và đọc kết quả ${icon('down', 15)}</summary>
+        <div class="tarot-guide-body"><div><h3>Khi nào nên rút một lá?</h3>
+          <p>Chọn <strong>Một lá</strong> để tập trung vào một ý. Với câu hỏi về nhóm mới, nếu rút Pháp Sư, hãy nghĩ xem bạn đã có sẵn sở thích hay kỹ năng nào để làm quen. Chẳng hạn, bạn có thể rủ một người cùng chơi trò cả hai thích.</p>
+          <h3>Lưu và xem lại</h3>
+          <p>Trải bài hoàn tất sẽ xuất hiện trong <a href="#lich-su">Lịch sử tra cứu</a> trên trình duyệt này. Bấm <strong>Lưu trải bài</strong> để đánh dấu trong mục Đã lưu. <strong>Rút bài mới</strong> sẽ trộn bộ bài và bắt đầu lượt khác.</p></div>
+          <div><h3>Ba lá kể một câu chuyện thế nào?</h3>
+          <p>Chọn <strong>Ba lá</strong> rồi lần lượt chọn ba lá đang úp. Với cùng câu hỏi về nhóm mới, một trải bài có thể đọc như sau.</p>
+          <ol class="tarot-position-list"><li><strong>Chuyện đã qua</strong> xem điều còn ảnh hưởng từ trước. Nếu gặp Ẩn Sĩ, bạn có thể nhớ lại thói quen đứng riêng quan sát khi đến chỗ lạ.</li>
+          <li><strong>Hiện tại</strong> gợi điều đang có lúc này. Pháp Sư có thể nhắc bạn rằng mình và một người trong nhóm cùng mê trò chơi bàn.</li>
+          <li><strong>Hướng đi</strong> gợi một bước có thể thử. Kẻ Khờ có thể là lời nhắc chủ động hỏi người ấy về trò họ thích nhất.</li></ol></div>
+        </div>
+      </details>
+    </section>
     <section class="tarot-table" aria-label="Bàn trải bài">
       <div class="tarot-toolbar">
         <span class="tarot-deck-label">${icon('star', 16)} Bộ Ẩn chính <i></i> 22 lá</span>
@@ -73,8 +115,12 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
   const redraw = container.querySelector('.tarot-redraw');
 
   function instructions() {
-    if (count === 1) return 'Nghĩ về câu hỏi của bạn, rồi chọn một lá đang úp.';
-    return 'Chọn lá ' + (picks.length + 1) + ' / 3 cho vị trí “' + positions[3][picks.length] + '”.';
+    if (count === 1) return 'Giữ câu hỏi trong đầu và chọn một lá đang úp. Ý nghĩa của lá sẽ hiện bên dưới.';
+    return 'Chọn lá ' + (picks.length + 1) + ' / 3 cho “' + positions[3][picks.length].name + '”. ' + [
+      'Lá đầu gợi điều còn ảnh hưởng từ trước.',
+      'Lá thứ hai gợi điều đang diễn ra.',
+      'Lá cuối gợi một bước có thể thử.',
+    ][picks.length];
   }
 
   function startRound() {
@@ -98,15 +144,13 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
     redraw.textContent = 'Rút bài mới';
     stage.innerHTML = `<h2 class="tarot-prompt" tabindex="-1">${count === 1 ? 'Lá bài của bạn' : 'Ba lá bài của bạn'}</h2>
       <div class="tarot-faces">${cards.map((card, i) => `<figure class="tarot-face">
-        <img src="${card.image}" alt="${card.name} — ${card.english}"><figcaption>${labels[i]}</figcaption>
+        <img src="${card.image}" alt="${card.name} — ${card.english}"><figcaption>${labels[i].name}</figcaption>
       </figure>`).join('')}</div>`;
     details.innerHTML = `<section class="tarot-reading" aria-label="Luận giải Tarot">
       <div class="tarot-reading-head"><h2>Luận giải trải bài</h2>
         <button type="button" class="tarot-save"></button></div>
-      <div class="tarot-notes">${cards.map((card, i) => `<article class="tarot-interpretation">
-        <div class="tarot-note-heading"><span class="tarot-position">${labels[i]}</span><h3>${card.name}</h3><i lang="en">${card.english}</i></div>
-        <div class="tarot-text"><p>${card.meaning}</p><p class="tarot-reflection">${icon('star', 15)}<em>${card.reflection}</em></p></div>
-      </article>`).join('')}</div><p class="tarot-save-status" role="status"></p></section>`;
+      <p class="tarot-reading-intro">${record.reading.summary}</p>
+      ${tarotNotes(cards)}<p class="tarot-save-status" role="status"></p></section>`;
     const save = details.querySelector('.tarot-save');
     const currentRecord = record;
     function updateSavedState() {
@@ -150,7 +194,7 @@ export function mountTarot(container, { onRead, onSave, isSaved }) {
       onRead?.(record);
       showReading(picks);
     } else {
-      button.setAttribute('aria-label', 'Đã chọn cho vị trí ' + positions[count][picks.length - 1]);
+      button.setAttribute('aria-label', 'Đã chọn cho vị trí ' + positions[count][picks.length - 1].name);
       button.innerHTML = `<img class="tarot-picked-front" src="${deck[index].image}" alt="${deck[index].name}">`;
       stage.querySelector('.tarot-instruction').textContent = instructions();
       stage.querySelector('.tarot-pick:enabled').focus({ preventScroll: true });

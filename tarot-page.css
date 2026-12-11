@@ -1,4 +1,31 @@
 .tarot-page { --tarot-gold: #eed4a0; --tarot-ink: #412e38; }
+.tarot-guide {
+  padding: clamp(17px, 2.1vw, 28px) clamp(18px, 2.6vw, 35px) 0;
+  margin-bottom: 18px;
+  border: 1px solid #dfd2c1;
+  border-radius: 14px;
+  background: #faf6ee;
+}
+.tarot-guide-lead, .tarot-guide-body { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 57px); }
+.tarot-guide h2, .tarot-guide h3 { color: #46343b; font-family: var(--serif); font-weight: 550; }
+.tarot-guide h2 { font-size: clamp(21px, 2vw, 27px); letter-spacing: -.04em; }
+.tarot-guide h3 { font-size: 18px; letter-spacing: -.023em; }
+.tarot-guide p, .tarot-position-list { color: #5d514d; font-size: 14px; line-height: 1.72; margin: 7px 0 0; }
+.tarot-guide-question { border-left: 2px solid #d8bea5; padding: 2px 0 2px clamp(14px, 2.1vw, 26px); }
+.tarot-guide-question em { color: #693e49; }
+.tarot-guide-more { margin-top: 17px; border-top: 1px solid #e1d5c5; }
+.tarot-guide-more summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 0; cursor: pointer; list-style: none; color: #765046; font-size: 14px; font-weight: 600;
+}
+.tarot-guide-more summary::-webkit-details-marker { display: none; }
+.tarot-guide-more summary:hover, .tarot-guide-body a { text-decoration: underline; text-underline-offset: 3px; }
+.tarot-guide-more summary:focus-visible { outline: 2px solid #996853; outline-offset: 2px; }
+.tarot-guide-more[open] summary svg { transform: rotate(180deg); }
+.tarot-guide-body { padding: 5px 0 22px; }
+.tarot-guide-body p + h3 { margin-top: 15px; }
+.tarot-position-list { padding-left: 20px; }
+.tarot-position-list li + li { margin-top: 5px; }
 .tarot-table {
   position: relative;
   isolation: isolate;
@@ -32,8 +59,7 @@
 }
 .tarot-deck-label,
 .tarot-table-foot a,
-.tarot-save,
-.tarot-reflection { display: inline-flex; align-items: center; gap: 7px; }
+.tarot-save { display: inline-flex; align-items: center; gap: 7px; }
 .tarot-deck-label { font-size: 12px; font-weight: 550; color: #eed6b0; }
 .tarot-deck-label i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
 .tarot-modes { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid #aa91975c; border-radius: 7px; }
@@ -97,6 +123,7 @@
 .tarot-reading { margin-top: 20px; padding: clamp(18px, 2.5vw, 35px); border: 1px solid #e1d4c3; background: #fffcf6; border-radius: 14px; }
 .tarot-reading-head { flex-wrap: wrap; margin-bottom: 17px; }
 .tarot-reading-head h2 { font-size: clamp(24px, 2.2vw, 31px); }
+.tarot-reading-intro { max-width: 76ch; margin: -5px 0 19px; line-height: 1.65; font-size: 14px; color: #665955; }
 .tarot-save { min-height: 38px; font-size: 13px; color: #765046; background: #fbf4e8; border: 1px solid #d6c3ae; border-radius: 6px; padding: 7px 12px; }
 .tarot-save:enabled:hover { background: #f4e6cf; }
 .tarot-save:disabled { cursor: default; }
@@ -105,12 +132,15 @@
 .tarot-position { font-size: 12px; font-weight: 600; color: #835e4d; }
 .tarot-note-heading h3 { margin: 5px 0 3px; color: var(--tarot-ink); font-size: clamp(21px, 2vw, 26px); line-height: 1.3; }
 .tarot-note-heading i { color: #71695f; font: italic 15px var(--serif); }
-.tarot-text { max-width: 75ch; }
-.tarot-text p { font-size: 15px; line-height: 1.7; color: #514740; }
-.tarot-text .tarot-reflection { display: flex; align-items: baseline; gap: 9px; margin-top: 9px; color: #795746; }
-.tarot-reflection svg { align-self: flex-start; margin-top: 5px; }
+.tarot-note-heading .tarot-position-guide { margin: 12px 0 0; color: #6b5e57; font-size: 14px; line-height: 1.65; }
+.tarot-text { display: grid; gap: 14px; max-width: 75ch; margin: 0; }
+.tarot-text dt { font-size: 13px; font-weight: 650; color: #744e42; }
+.tarot-text dd { margin: 3px 0 0; font-size: 15px; line-height: 1.7; color: #514740; }
+.tarot-text > div:last-child { border-left: 2px solid #c7a891; padding: 0 12px; }
 .tarot-save-status:not(:empty) { margin-top: 12px; font-size: 13px; }
 @media (max-width: 600px) {
+  .tarot-guide-lead, .tarot-guide-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .tarot-guide-more summary { line-height: 1.5; }
   .tarot-table { padding: 13px 12px 10px; }
   .tarot-mode { min-height: 33px; padding: 4px 10px; }
   .tarot-deck-label { font-size: 11px; gap: 4px; }

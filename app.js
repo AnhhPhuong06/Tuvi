@@ -7,7 +7,7 @@ import { icon, motif } from './icons.js';
 import { vietnamToday, solarToLunar, canChiYear, canChiDay, canChiMonth, dateKey } from './calendar.js';
 import { mountCalendar } from './calendar-page.js';
 import { mountReading } from './reading-page.js';
-import { mountTarot } from './tarot-page.js';
+import { mountTarot, tarotNotes } from './tarot-page.js';
 import { TAROT_DECK } from './tarot-deck.js';
 import { HISTORY_PREFIX, clearHistory, listHistory, recordHistory, removeHistory } from './reading-history.js';
 
@@ -16,7 +16,7 @@ const categories = [
   { kind: 'daily', slug: 'tu-vi-hang-ngay', title: 'Tử vi hằng ngày', text: 'Khám phá vận trình trong ngày dành riêng cho 12 con giáp.', note: 'Chọn tuổi và ngày xem', icon: 'sun' },
   { kind: 'match', slug: 'xem-tuoi-hop', title: 'Xem tuổi hợp', text: 'Khám phá sự hòa hợp của hai người theo tuổi và địa chi.', note: 'Theo năm sinh âm lịch', icon: 'heart' },
   { kind: 'calendar', slug: 'lich-am-duong', title: 'Lịch âm dương', text: 'Đối chiếu ngày âm, ngày dương và tra cứu Can Chi mỗi ngày.', note: 'Lịch Việt Nam · UTC+7', icon: 'calendar' },
-  { kind: 'tarot', slug: 'xem-tarot', title: 'Xem Tarot', text: 'Rút một lá hoặc trải ba lá để nhìn lại câu chuyện của bạn qua biểu tượng Tarot.', note: 'Bộ 22 lá Ẩn chính', icon: 'tarot' }
+  { kind: 'tarot', slug: 'xem-tarot', title: 'Xem Tarot', text: 'Chọn lá bài, khám phá ý nghĩa hình vẽ và liên hệ với một câu hỏi của bạn.', note: 'Có hướng dẫn cho người mới', icon: 'tarot' }
 ];
 const main = document.querySelector('main');
 const menuToggle = document.querySelector('.menu-toggle');
@@ -162,8 +162,9 @@ function savedArticle(item, inHistory) {
   const cat = categories.find(c => c.kind === item.kind);
   const cards = item.kind === 'tarot' && Array.isArray(reading.cardIds)
     ? reading.cardIds.map(id => TAROT_DECK.find(card => card.id === id)).filter(Boolean) : [];
-  const artwork = cards.length ? `<div class="archived-cards">${cards.map(card => `<img src="${card.image}" alt="${esc(card.name)}">`).join('')}</div>` : '';
-  const article = `<article class="saved-article">${artwork}<p class="article-summary">${esc(reading.summary)}</p>${reading.sections.map(s => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join('')}
+  const artwork = cards.length ? `<div class="archived-cards">${cards.map(card => `<figure><img src="${card.image}" alt="Hình minh họa lá ${esc(card.name)}"><figcaption>${esc(card.name)}</figcaption></figure>`).join('')}</div>` : '';
+  const notes = tarotNotes(cards) || reading.sections.map(s => `<section><h2>${esc(s.title)}</h2><p>${esc(s.text)}</p></section>`).join('');
+  const article = `<article class="saved-article${cards.length ? ' tarot-page' : ''}">${artwork}<p class="article-summary">${esc(reading.summary)}</p>${notes}
     ${reading.color ? '<p class="article-facts">Sắc màu trong ngày · ' + esc(reading.color) + ' &nbsp; | &nbsp; Con số trong ngày · ' + esc(reading.number) + '</p>' : ''}<a class="secondary-btn" href="${inHistory ? '#lich-su' : '#da-luu'}">${icon('left',16)} ${inHistory ? 'Về lịch sử tra cứu' : 'Về danh sách đã lưu'}</a></article>`;
   main.innerHTML = pageFrame(item.title, item.subtitle, article, cat);
 }
